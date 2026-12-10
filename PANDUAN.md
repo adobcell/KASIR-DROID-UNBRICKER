@@ -96,3 +96,14 @@ Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaa
 
 - Form Nota Baru: isi No HP pelanggan, lalu tekan **Simpan & kirim WA**. WhatsApp terbuka dengan pesan sesuai status nota, link lacak, dan total biaya (untuk status Menunggu konfirmasi dan Selesai).
 - Daftar nota di sebelah kanan form Kasir dan tab **Unit** punya tombol **WA** per nota untuk mengirim ulang pesan setelah status diganti.
+
+## 15. Alur lisensi baru: password buatan member, admin hanya mengunci HWID
+
+1. **Member daftar sendiri** dari link aplikasi: tab *Daftar baru*, isi Nama, Gmail aktif (wajib), No WA (wajib), lalu buat dan ulangi password sendiri (minimal 6 karakter). Password hanya disimpan sebagai hash di Sheet, admin tidak bisa membacanya.
+2. **Hubungi admin:** aplikasi menyediakan tombol WhatsApp ke admin (nomor di `config.js` → `ADMIN_WA`). Pesannya berisi HWID, Gmail, No WA, dan nama. Password tidak ikut dikirim.
+3. **Admin** membuka `admin.html`, melihat permintaan berstatus PENDING, lalu menekan **Setujui & buat key**. Ini mengunci akun ke HWID tersebut dan membuat **key aktivasi** (terikat Gmail + No WA + HWID). Tombol **Kirim key WA** membuka WhatsApp ke member dengan pesan siap kirim. Ubah peran jadi OWNER lewat tombol Edit untuk pemilik toko.
+4. **Member memasukkan key** di layar login (kotak "Masukkan key dari admin") lalu menekan Aktifkan perangkat. Setelah itu masuk cukup dengan Gmail, No WA, dan password sendiri.
+5. Key hanya berlaku di HWID tersebut. Pindah perangkat: admin menekan **Reset HWID**, member mendaftar ulang di perangkat baru dengan password yang sama, lalu admin menyetujui dan mengirim key baru.
+6. **Lupa password:** admin menekan **Reset password** dan menyampaikan password sementara. Member menggantinya sendiri di menu Akun → Ganti password.
+7. Akun lama (dibuat admin atau versi sebelumnya) yang belum punya password: buka tab *Daftar baru* dengan Gmail dan No WA yang sama, lalu buat password. Jika perangkatnya sama dan sudah AKTIF, langsung bisa masuk.
+- Setelah menempel `Code.gs` baru dan Deploy → New version, `setupAwal` tidak lagi menimpa password admin yang sudah diganti.

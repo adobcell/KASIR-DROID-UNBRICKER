@@ -35,6 +35,7 @@ h2{margin:.1rem 0 .8rem;font-size:1.1rem}h3{margin:0 0 .6rem;font-size:.95rem}
 .lbox{width:100%;max-width:420px}
 .brand{display:flex;gap:.7rem;align-items:center;margin-bottom:1rem}
 .logo{width:46px;height:46px;border-radius:12px;background:var(--pri);color:var(--onpri);display:grid;place-items:center;font-weight:800;font-size:1.3rem}
+.lact{border:1px solid var(--pri);background:var(--pri-soft);border-radius:12px;padding:.8rem;margin-top:.8rem;display:grid;gap:.5rem}.lact p{margin:0;font-size:.88rem}.lact a{text-decoration:none}
 .hw{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--pri-soft);border:1px dashed var(--pri);border-radius:9px;padding:.6rem;display:flex;gap:.5rem;align-items:center;justify-content:space-between;font-size:.9rem;word-break:break-all}
 .err{color:var(--bad);font-size:.85rem;min-height:1.2em;margin:.4rem 0}.okm{color:var(--ok);font-size:.85rem;margin:.4rem 0}
 /* app shell */
@@ -147,25 +148,30 @@ thApply();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change
 <div id="login" class="hide">
  <button class="pill" id="thBtn2" style="position:fixed;top:.8rem;right:.8rem;z-index:10">🎨 Tampilan</button>
  <div class="lbox card">
-  <div class="brand"><img src="icon-192.png" alt="" class="logo" style="background:none;object-fit:cover"><div><div class="b" id="lbName" style="font-size:1.15rem">Droid Unbricker Service</div><div class="mut" style="font-size:.8rem">Login perangkat terdaftar</div></div></div>
+  <div class="brand"><img src="icon-192.png" alt="" class="logo" style="background:none;object-fit:cover"><div><div class="b" id="lbName" style="font-size:1.15rem">Droid Unbricker Service</div><div class="mut" style="font-size:.8rem">Masuk atau daftar perangkat</div></div></div>
   <label>HWID perangkat ini</label>
   <div class="hw"><span id="hwid">…</span><button class="sm" id="cpHw" type="button">Salin</button></div>
-  <p class="mut" style="font-size:.78rem;margin:.4rem 0 .9rem">Kirim HWID ini ke admin untuk mendapat password. Password hanya berlaku di perangkat ini.</p>
+  <p class="mut" style="font-size:.78rem;margin:.4rem 0 .9rem">Admin hanya mengunci akun Anda ke HWID ini. Password dibuat dan dipegang sendiri oleh Anda.</p>
+  <div class="chips" id="lTabs"><button type="button" class="on" data-lt="in">Masuk</button><button type="button" data-lt="reg">Daftar baru</button></div>
   <form id="fLogin" class="grid" autocomplete="on">
-   <div><label>Gmail terdaftar</label><input id="lEmail" type="email" autocomplete="username" placeholder="nama@gmail.com" required></div>
+   <div><label>Gmail</label><input id="lEmail" type="email" autocomplete="username" placeholder="nama@gmail.com" required></div>
    <div><label>No WhatsApp</label><input id="lWa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required></div>
-   <div><label>Password (dari admin)</label><input id="lPass" type="password" autocomplete="current-password" placeholder="XXXX-XXXX-XXXX" required></div>
+   <div><label>Password</label><input id="lPass" type="password" autocomplete="current-password" placeholder="Password buatan Anda" required></div>
    <div class="err" id="lErr"></div>
    <button class="pri" id="lBtn">Masuk</button>
   </form>
+  <form id="fReg" class="grid hide" autocomplete="off">
+   <div><label>Nama</label><input id="rNama" placeholder="Nama lengkap" required></div>
+   <div><label>Gmail aktif (wajib)</label><input id="rEmail" type="email" placeholder="nama@gmail.com" required></div>
+   <div><label>No WhatsApp (wajib)</label><input id="rWa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required></div>
+   <div><label>Buat password (min. 6 karakter)</label><input id="rPass" type="password" autocomplete="new-password" minlength="6" required></div>
+   <div><label>Ulangi password</label><input id="rPass2" type="password" autocomplete="new-password" minlength="6" required></div>
+   <div class="err" id="rErr"></div>
+   <button class="pri" id="rBtn">Daftar &amp; minta aktivasi</button>
+  </form>
+  <div id="lAct" class="hide lact"></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
-  <div class="row"><button class="sm" id="tgReg" type="button">Belum terdaftar? Minta aktivasi</button><span class="sp"></span><button class="sm" id="tgSrv" type="button">⚙ Server</button></div>
-  <div id="pReg" class="hide grid" style="margin-top:.8rem">
-   <div><label>Nama</label><input id="rNama"></div>
-   <div id="rMsg" class="okm hide"></div>
-   <button class="pri" id="rBtn" type="button">Kirim permintaan aktivasi</button>
-   <a id="rWa" class="hide" target="_blank" rel="noopener"><button type="button" style="width:100%">Kabari admin via WhatsApp</button></a>
-  </div>
+  <div class="row"><span class="mut" style="font-size:.78rem">Lupa password atau ganti perangkat? Hubungi admin.</span><span class="sp"></span><button class="sm" id="tgSrv" type="button">⚙ Server</button></div>
   <div id="pSrv" class="hide grid" style="margin-top:.8rem">
    <div><label>URL Web App (Apps Script)</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
    <button id="sSave" type="button">Simpan & tes koneksi</button><div class="err" id="sMsg"></div>
@@ -225,7 +231,7 @@ async function api(body){
  const url=getUrl();if(!url)throw Object.assign(new Error('URL server belum diisi (tombol ⚙ Server).'),{});
  let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch{throw Object.assign(new Error('Tidak bisa terhubung ke server.'),{net:true})}
  let j;try{j=await r.json()}catch{throw Object.assign(new Error('Respon server tidak valid. Cek URL & deployment.'),{net:true})}
- if(!j.ok)throw Object.assign(new Error(j.err||'Gagal'),{auth:!!j.auth});
+ if(!j.ok)throw Object.assign(new Error(j.err||'Gagal'),{auth:!!j.auth,code:j.code||''});
  return j;
 }
 
@@ -267,26 +273,52 @@ addEventListener('online',()=>sync());
 
 /* ============ login ============ */
 function showLogin(msg){$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#hwid').textContent=HWID;$('#lErr').textContent=msg||'';
- const l=LS.get('kp_login',{});$('#lEmail').value=l.email||'';$('#lWa').value=l.wa||'';$('#lPass').value='';$('#lbName').textContent=cfg().toko;
+ const l=LS.get('kp_login',{});$('#lEmail').value=l.email||'';$('#lWa').value=l.wa||'';$('#lPass').value='';$('#lbName').textContent=cfg().toko;lAct('');loginTab('in');
  if(!getUrl()){$('#pSrv').classList.remove('hide')}$('#sUrl').value=getUrl()}
 function logout(msg){LS.del('kp_sess');if(S.sess)persist();S.sess=null;showLogin(typeof msg==='string'?msg:'')}
 $('#cpHw').onclick=async()=>{try{await navigator.clipboard.writeText(HWID);toast('HWID disalin')}catch{prompt('Salin HWID:',HWID)}};
 $('#tgSrv').onclick=()=>$('#pSrv').classList.toggle('hide');
-$('#tgReg').onclick=()=>$('#pReg').classList.toggle('hide');
 $('#sSave').onclick=async()=>{const u=$('#sUrl').value.trim();LS.set('kp_url',u);$('#sMsg').style.color='';$('#sMsg').textContent='Menguji…';
  try{const r=await api({a:'ping'});$('#sMsg').style.color='var(--ok)';$('#sMsg').textContent='Terhubung ✓ (v'+r.v+')'}catch(e){$('#sMsg').style.color='var(--bad)';$('#sMsg').textContent=e.message}};
-$('#fLogin').onsubmit=async e=>{e.preventDefault();const b=$('#lBtn');b.disabled=true;b.textContent='Memeriksa…';$('#lErr').textContent='';
+const adminWa=()=>{let d=String(CONF.ADMIN_WA||'').replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);return d};
+function adminLink(){const em=($('#lEmail').value||$('#rEmail').value).trim(),wa=($('#lWa').value||$('#rWa').value).trim(),nm=($('#rNama').value||'').trim(),d=adminWa();if(!d)return '';
+ return `https://wa.me/${d}?text=`+encodeURIComponent(`Halo admin, perangkat saya belum terdaftar di aplikasi Kasir ${cfg().toko}.\nMohon didaftarkan dan dikirimi key aktivasi.\n\nGmail: ${em}\nNo WA: ${wa}\nHWID: ${HWID}${nm?`\nNama: ${nm}`:''}`)}
+function loginTab(t){$('#fLogin').classList.toggle('hide',t!=='in');$('#fReg').classList.toggle('hide',t!=='reg');$$('#lTabs [data-lt]').forEach(b=>b.classList.toggle('on',b.dataset.lt===t));$('#lAct').classList.add('hide');
+ if(t==='reg'){if(!$('#rEmail').value)$('#rEmail').value=$('#lEmail').value;if(!$('#rWa').value)$('#rWa').value=$('#lWa').value}}
+$('#lTabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(b)loginTab(b.dataset.lt)};
+function lAct(html){const a=$('#lAct');a.innerHTML=html;a.classList.toggle('hide',!html)}
+const waBtn=t=>{const u=adminLink();return u?`<a href="${u}" target="_blank" rel="noopener"><button type="button" class="pri" style="width:100%">${t||'Hubungi admin via WhatsApp'}</button></a>`:'<p class="mut">Nomor WA admin belum diisi di config.js.</p>'};
+function loginGuide(err){
+ const c=err.code;
+ if(c==='unreg')lAct(`<p><b>Akun belum terdaftar.</b> Buat akun di tab Daftar baru, atau hubungi admin.</p><button type="button" id="gReg">Buka tab Daftar</button>${waBtn()}`);
+ else if(c==='nopass')lAct(`<p><b>Password belum dibuat.</b> Buat password Anda sendiri di tab Daftar baru.</p><button type="button" id="gReg">Buka tab Daftar</button>`);
+ else if(c==='pending'||c==='hwid')lAct(`<p><b>${c==='pending'?'Menunggu persetujuan admin.':'Perangkat ini belum terdaftar.'}</b> Kirim HWID Anda ke admin. Admin mengunci HWID lalu mengirim <b>key</b> lewat WhatsApp.</p>${waBtn()}`);
+ else if(c==='needkey'||c==='badkey')keyBox(c==='badkey'?err.message:'');
+ else if(c==='expired')lAct(`<p><b>Masa aktif habis.</b> Hubungi admin untuk perpanjang.</p>${waBtn('Hubungi admin untuk perpanjang')}`);
+ else lAct('');
+ const g=$('#gReg');if(g)g.onclick=()=>loginTab('reg')}
+function keyBox(msg){lAct(`<p><b>Perangkat disetujui. Masukkan key dari admin.</b></p><input id="kKey" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase;font-family:ui-monospace,monospace"><div class="err" id="kErr">${esc(msg||'')}</div><button class="pri" type="button" id="kBtn">Aktifkan perangkat</button>${waBtn('Belum dapat key? Hubungi admin')}`);
+ $('#kBtn').onclick=async()=>{const b=$('#kBtn');b.disabled=true;$('#kErr').textContent='';
+  try{const email=$('#lEmail').value.trim(),wa=$('#lWa').value.trim();
+   const r=await api({a:'aktivasi',email,wa,hwid:HWID,pass:$('#lPass').value,key:$('#kKey').value,info:devInfo()});
+   LS.set('kp_login',{email,wa});S.sess={tok:r.tok,exp:r.exp,member:r.member,toko:r.toko};LS.set('kp_sess',S.sess);enterApp();
+  }catch(err){$('#kErr').textContent=err.message;if(err.code&&err.code!=='badkey')loginGuide(err)}finally{b.disabled=false}}}
+$('#fLogin').onsubmit=async e=>{e.preventDefault();const b=$('#lBtn');b.disabled=true;b.textContent='Memeriksa…';$('#lErr').textContent='';lAct('');
  try{
   const email=$('#lEmail').value.trim(),wa=$('#lWa').value.trim();
   const r=await api({a:'login',email,wa,hwid:HWID,pass:$('#lPass').value,info:devInfo()});
   LS.set('kp_login',{email,wa});S.sess={tok:r.tok,exp:r.exp,member:r.member,toko:r.toko};LS.set('kp_sess',S.sess);enterApp();
- }catch(err){$('#lErr').textContent=err.message}finally{b.disabled=false;b.textContent='Masuk'}};
-$('#rBtn').onclick=async()=>{const email=$('#lEmail').value.trim(),wa=$('#lWa').value.trim(),nama=$('#rNama').value.trim();const m=$('#rMsg');m.classList.remove('hide');m.style.color='';
- if(!email||!wa){m.style.color='var(--bad)';m.textContent='Isi Gmail dan No WA di form login di atas dulu.';return}
- try{const r=await api({a:'daftar',email,wa,nama,hwid:HWID,info:devInfo()});m.textContent=r.msg;
-  const aw=String(CONF.ADMIN_WA||'').replace(/\D/g,'');if(aw){const a=$('#rWa');a.classList.remove('hide');
-   a.href=`https://wa.me/${aw}?text=`+encodeURIComponent(`Halo admin, saya minta aktivasi aplikasi Kasir.\nNama: ${nama}\nGmail: ${email}\nNo WA: ${wa}\nHWID: ${HWID}`)}
- }catch(e){m.style.color='var(--bad)';m.textContent=e.message}};
+ }catch(err){$('#lErr').textContent=err.code==='needkey'?'':err.message;loginGuide(err)}finally{b.disabled=false;b.textContent='Masuk'}};
+$('#fReg').onsubmit=async e=>{e.preventDefault();const m=$('#rErr');m.style.color='';m.textContent='';lAct('');
+ const email=$('#rEmail').value.trim(),wa=$('#rWa').value.trim(),nama=$('#rNama').value.trim(),p1=$('#rPass').value;
+ if(p1.length<6){m.textContent='Password minimal 6 karakter.';return}
+ if(p1!==$('#rPass2').value){m.textContent='Ulangi password tidak sama.';return}
+ const b=$('#rBtn');b.disabled=true;b.textContent='Mengirim…';
+ try{const r=await api({a:'daftar',email,wa,nama,hwid:HWID,pass:p1,info:devInfo()});
+  $('#lEmail').value=email;$('#lWa').value=wa;$('#lPass').value=p1;LS.set('kp_login',{email,wa});
+  lAct(`<p><b>${esc(r.msg)}</b></p><p>Langkah berikutnya: kirim HWID, Gmail, dan No WA Anda ke admin lewat tombol di bawah. Admin akan membalas dengan <b>key</b>. Password Anda tidak ikut dikirim.</p>${waBtn()}<button type="button" id="gIn">Saya sudah dapat key dari admin</button>`);
+  $('#gIn').onclick=()=>{loginTab('in');$('#lPass').value=p1;keyBox('')};
+ }catch(err){m.style.color='var(--bad)';m.textContent=err.message}finally{b.disabled=false;b.textContent='Daftar & minta aktivasi'}};
 
 /* ============ shell ============ */
 const TABS=[['kasir','🧾','Kasir'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
@@ -506,13 +538,16 @@ V.set={render(){const c=cfg();
   teknisi:tk.filter(x=>x.n),layanan:$('#cLay').value.trim()};S.data.cfg=v;enqueue({t:'cfg',v});toast('Pengaturan disimpan');onData(true)}}};
 
 /* ============ view: AKUN ============ */
+function ganti(){dialog(`<h3>Ganti password</h3><div class="grid"><div><label>Password lama</label><input id="pwL" type="password" autocomplete="current-password"></div><div><label>Password baru (min. 6 karakter)</label><input id="pwB" type="password" autocomplete="new-password"></div><div><label>Ulangi password baru</label><input id="pwB2" type="password" autocomplete="new-password"></div><div class="err" id="pwE"></div></div><div class="row" style="margin-top:.7rem"><span class="sp"></span><button onclick="dlg.close()">Batal</button><button class="pri" id="pwS">Simpan</button></div>`,d=>{
+ $('#pwS',d).onclick=async()=>{const lama=$('#pwL',d).value,baru=$('#pwB',d).value;if(baru.length<6)return $('#pwE',d).textContent='Password baru minimal 6 karakter.';if(baru!==$('#pwB2',d).value)return $('#pwE',d).textContent='Ulangi password tidak sama.';
+  try{await call({a:'gantipass',lama,baru});dlg.close();toast('Password diganti')}catch(e){$('#pwE',d).textContent=e.message}}})}
 V.akun={render(){const m=S.sess.member;let sisa='tanpa batas';if(m.expired){const d=Math.ceil((new Date(m.expired+'T23:59:59')-new Date())/864e5);sisa=d>=0?`${d} hari lagi`:'habis'}
  $('#main').innerHTML=`<div class="card"><h2>Lisensi & Akun</h2><table class="tl"><tbody>
  <tr><td class="mut">Nama</td><td>${esc(m.nama||'-')} <span class="badge">${esc(m.role)}</span></td></tr><tr><td class="mut">Gmail</td><td>${esc(m.email)}</td></tr><tr><td class="mut">No WA</td><td>${esc(m.wa)}</td></tr>
  <tr><td class="mut">HWID</td><td style="font-family:monospace">${esc(m.hwid||HWID)}</td></tr><tr><td class="mut">Status</td><td>${esc(m.status)}</td></tr><tr><td class="mut">Berlaku s/d</td><td>${m.expired?fmtTgl(m.expired):'Tanpa batas'} <span class="mut">(${sisa})</span></td></tr>
  <tr><td class="mut">Sinkron terakhir</td><td>${S.last?new Date(S.last).toLocaleString('id-ID'):'-'} • antrean ${S.q.length}</td></tr></tbody></table>
- <div class="row" style="margin-top:1rem"><button data-a="sync">Sinkron sekarang</button><button data-a="tema">🎨 Atur tampilan</button><button class="bad" data-a="out">Keluar</button></div></div>`;
- $('#main').onclick=e=>{const a=e.target.dataset.a;if(a==='tema')openTheme();else if(a==='sync')sync();else if(a==='out'&&confirm('Keluar dari aplikasi?'))logout()}}};
+ <div class="row" style="margin-top:1rem"><button data-a="sync">Sinkron sekarang</button><button data-a="tema">🎨 Atur tampilan</button><button data-a="pw">🔑 Ganti password</button><button class="bad" data-a="out">Keluar</button></div></div>`;
+ $('#main').onclick=e=>{const a=e.target.dataset.a;if(a==='tema')openTheme();else if(a==='pw')ganti();else if(a==='sync')sync();else if(a==='out'&&confirm('Keluar dari aplikasi?'))logout()}}};
 
 /* ============ status unit, lacak, WA ============ */
 const STATUSES=['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Diambil','Dibatalkan'];

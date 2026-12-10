@@ -27,7 +27,7 @@ tr.pend td{background:color-mix(in srgb,var(--warn) 12%,transparent)}
 .hw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.76rem;word-break:break-all}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:1rem;width:min(560px,94vw)}dialog::backdrop{background:#0008}
 .err{color:var(--bad);font-size:.85rem;min-height:1.2em}#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:1.5rem;background:#1b1630;color:#fff;padding:.55rem 1rem;border-radius:9px;z-index:99}
-.acts{display:flex;gap:.25rem;flex-wrap:wrap}
+.okt{color:var(--ok)}.warnt{color:var(--warn)}.acts{display:flex;gap:.25rem;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -46,7 +46,7 @@ dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);co
   <div class="row" style="margin-bottom:.7rem"><h3 style="margin:0">Member & lisensi</h3><span class="sp"></span>
    <input id="q" placeholder="Cari nama / gmail / WA / HWID" style="max-width:260px"><select id="fs" style="width:auto"><option value="">Semua</option><option>AKTIF</option><option>PENDING</option><option>BLOKIR</option><option value="EXP">KADALUARSA</option></select>
    <button class="pri" id="bAdd">＋ Member</button><button id="bRef">Muat ulang</button></div>
-  <div class="tw"><table><thead><tr><th>Member</th><th>HWID perangkat</th><th>Status</th><th>Berlaku s/d</th><th>Password (dari HWID)</th><th>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div class="tw"><table><thead><tr><th>Member</th><th>HWID perangkat</th><th>Status</th><th>Berlaku s/d</th><th>Key aktivasi</th><th>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
  </div>
  <div class="card"><h3>Ganti password admin</h3><div class="row"><input id="np" type="password" placeholder="Password admin baru (min. 6)" style="max-width:300px"><button id="bNp">Simpan</button></div></div>
 </div>
@@ -79,18 +79,21 @@ function draw(){
   .sort((a,b)=>(a.status==='PENDING'?0:1)-(b.status==='PENDING'?0:1)||a.nama.localeCompare(b.nama));
  $('#tb').innerHTML=l.map(m=>{const ex=expired(m);return `<tr class="${m.status==='PENDING'?'pend':''}"><td><b>${esc(m.nama||'-')}</b> <span class="mut">(${m.role})</span><br>${esc(m.email)}<br><span class="mut">${esc(m.wa)}</span>${m.login?`<br><small class="mut">login: ${esc(m.login)}</small>`:''}${m.cat?`<br><small class="mut">${esc(m.cat)}</small>`:''}</td>
   <td class="hw">${esc(m.hwid)||'<span class="mut">belum ada</span>'}</td><td><span class="badge ${ex?'EXP':m.status}">${ex?'KADALUARSA':m.status}</span></td><td>${fmt(m.expired)}<br><small class="mut">${left(m)}</small></td>
-  <td>${m.key?`<span class="key" data-copy="${m.key}" title="Klik untuk salin">${m.key}</span>`:'<span class="mut">isi HWID dulu</span>'}</td>
-  <td><div class="acts"><button class="sm pri" data-a="edit" data-e="${esc(m.email)}">${m.status==='PENDING'?'Setujui':'Edit'}</button><button class="sm" data-a="ext" data-d="30" data-e="${esc(m.email)}">+30h</button><button class="sm" data-a="ext" data-d="90" data-e="${esc(m.email)}">+90h</button><button class="sm" data-a="ext" data-d="365" data-e="${esc(m.email)}">+1th</button>
-  <button class="sm ${m.status==='BLOKIR'?'':'bad'}" data-a="st" data-s="${m.status==='BLOKIR'?'AKTIF':'BLOKIR'}" data-e="${esc(m.email)}">${m.status==='BLOKIR'?'Aktifkan':'Blokir'}</button><button class="sm" data-a="wa" data-e="${esc(m.email)}">WA</button><button class="sm bad" data-a="del" data-e="${esc(m.email)}">Hapus</button></div></td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Belum ada member.</td></tr>'}
+  <td>${m.key?`<span class="key" data-copy="${m.key}" title="Klik untuk salin">${m.key}</span>`:'<span class="mut">belum ada HWID</span>'}<br><small class="${m.act?'okt':'mut'}">${m.act?'✓ key sudah dipakai member':(m.key&&m.status==='AKTIF'?'menunggu member memasukkan key':'')}</small><br><small class="${m.haspass?'mut':'warnt'}">${m.haspass?'password dibuat member':'member belum buat password'}</small></td>
+  <td><div class="acts">${m.status==='PENDING'&&m.hwid?`<button class="sm pri" data-a="ok" data-e="${esc(m.email)}">Setujui & buat key</button>`:''}<button class="sm ${m.status==='PENDING'&&m.hwid?'':'pri'}" data-a="edit" data-e="${esc(m.email)}">Edit</button><button class="sm" data-a="ext" data-d="30" data-e="${esc(m.email)}">+30h</button><button class="sm" data-a="ext" data-d="90" data-e="${esc(m.email)}">+90h</button><button class="sm" data-a="ext" data-d="365" data-e="${esc(m.email)}">+1th</button>
+  <button class="sm ${m.status==='BLOKIR'?'':'bad'}" data-a="st" data-s="${m.status==='BLOKIR'?'AKTIF':'BLOKIR'}" data-e="${esc(m.email)}">${m.status==='BLOKIR'?'Aktifkan':'Blokir'}</button><button class="sm" data-a="wa" data-e="${esc(m.email)}">Kirim key WA</button><button class="sm" data-a="rh" data-e="${esc(m.email)}" title="Kosongkan HWID agar member bisa pindah perangkat">Reset HWID</button><button class="sm" data-a="pw" data-e="${esc(m.email)}" title="Setel password baru untuk member yang lupa">Reset password</button><button class="sm bad" data-a="del" data-e="${esc(m.email)}">Hapus</button></div></td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Belum ada member.</td></tr>'}
 $('#q').oninput=draw;$('#fs').onchange=draw;$('#bRef').onclick=load;$('#bAdd').onclick=()=>edit();
 $('#tb').onclick=async e=>{const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);toast('Password disalin')}catch{prompt('Salin:',c.dataset.copy)}return}
  const b=e.target.closest('[data-a]');if(!b)return;const em=b.dataset.e,a=b.dataset.a;
  try{if(a==='edit')edit(em);else if(a==='ext'){await api({a:'a_extend',email:em,days:+b.dataset.d});toast('Diperpanjang');load()}
   else if(a==='st'){await api({a:'a_status',email:em,status:b.dataset.s});load()}
   else if(a==='del'){if(confirm('Hapus member '+em+'?')){await api({a:'a_del',email:em});load()}}
-  else if(a==='wa')sendWa(M.find(x=>x.email===em))}catch(err){toast(err.message)}};
-function sendWa(m){if(!m.key)return toast('HWID belum diisi, password belum ada');
- const t=`Halo ${m.nama||''}, aktivasi aplikasi Kasir ${TOKO} sudah aktif.\n\nGmail: ${m.email}\nNo WA: ${m.wa}\nPassword: ${m.key}\nBerlaku s/d: ${fmt(m.expired)}\n\nLogin di perangkat dengan HWID ${m.hwid}. Jangan bagikan password ini.`;
+  else if(a==='wa')sendWa(M.find(x=>x.email===em))
+  else if(a==='ok'){const r=await api({a:'a_setuju',email:em,days:30});await load();toast('Disetujui. HWID terkunci, key dibuat.');if(confirm('Kirim key ke member via WhatsApp sekarang?'))sendWa(r.member)}
+  else if(a==='rh'){if(confirm('Reset HWID '+em+'? Member harus daftar/aktivasi ulang di perangkat barunya.')){await api({a:'a_resethwid',email:em});toast('HWID direset');load()}}
+  else if(a==='pw'){const p=prompt('Password baru untuk '+em+' (min. 6 karakter). Sampaikan ke member, lalu minta dia menggantinya di menu Akun.');if(p){await api({a:'a_setpass',email:em,pass:p});toast('Password diganti');load()}}}catch(err){toast(err.message)}};
+function sendWa(m){if(!m.key)return toast('HWID member belum ada, key belum bisa dibuat');
+ const t=`Halo ${m.nama||''}, perangkat Anda sudah disetujui untuk aplikasi Kasir ${TOKO}.\n\nKEY AKTIVASI: ${m.key}\n\nCara aktivasi:\n1. Buka aplikasi di perangkat yang sama (HWID ${m.hwid})\n2. Masuk dengan Gmail ${m.email}, No WA, dan password buatan Anda sendiri\n3. Masukkan key di atas lalu tekan Aktifkan perangkat\n\nBerlaku s/d: ${fmt(m.expired)}. Key hanya berlaku di perangkat ini, jangan dibagikan.`;
  window.open('https://wa.me/'+m.wa+'?text='+encodeURIComponent(t),'_blank')}
 function addDays(base,n){const d=new Date(base+'T00:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function edit(email){let m=email?M.find(x=>x.email===email):{email:'',wa:'',nama:'',hwid:'',status:'AKTIF',role:'KASIR',expired:addDays(TODAY,30),cat:''};const isNew=!email;if(m.status==='PENDING'&&!m.expired)m={...m,expired:addDays(TODAY,30)};
@@ -99,13 +102,14 @@ function edit(email){let m=email?M.find(x=>x.email===email):{email:'',wa:'',nama
  <div><label>HWID perangkat (dari layar login pelanggan)</label><input id="eH" value="${esc(m.hwid)}" placeholder="HW-XXXX-XXXX-XXXX-XXXX" style="font-family:monospace"></div>
  <div class="row"><div style="flex:1"><label>Status</label><select id="eS">${['AKTIF','PENDING','BLOKIR'].map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div style="flex:1"><label>Peran</label><select id="eR"><option ${m.role==='KASIR'?'selected':''}>KASIR</option><option ${m.role==='OWNER'?'selected':''}>OWNER</option></select></div></div>
  <div><label>Berlaku sampai (kosong = tanpa batas)</label><input id="eX" type="date" value="${esc(m.expired)}"><div class="row" style="margin-top:.4rem">${[7,30,90,180,365].map(n=>`<button class="sm" type="button" data-n="${n}">+${n} hari</button>`).join('')}<button class="sm" type="button" data-n="0">Tanpa batas</button></div></div>
- <div><label>Catatan</label><input id="eC" value="${esc(m.cat)}"></div><div class="err" id="eErr"></div>
+ <div><label>Catatan</label><input id="eC" value="${esc(m.cat)}"></div>
+ <div><label>Password member (opsional, hanya jika member lupa)</label><input id="eP" type="password" autocomplete="new-password" placeholder="Kosongkan agar password tidak berubah"></div><div class="err" id="eErr"></div>
  <div class="row"><span class="sp"></span><button type="button" id="eX0">Batal</button><button class="pri" type="button" id="eOk">${m.status==='PENDING'?'Setujui & simpan':'Simpan'}</button></div></div>`;
  d.showModal();$('#eX0').onclick=()=>d.close();
  d.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;$('#eX').value=n?addDays(TODAY,n):''});
  $('#eOk').onclick=async()=>{try{let st=$('#eS').value;if(m.status==='PENDING'&&st==='PENDING')st='AKTIF';
-  const r=await api({a:'a_save',email:$('#eE').value.trim(),nama:$('#eN').value,wa:$('#eW').value,hwid:$('#eH').value,status:st,role:$('#eR').value,expired:$('#eX').value,cat:$('#eC').value});
-  d.close();await load();toast('Tersimpan — password: '+(r.member.key||'(isi HWID)'));if(r.member.key&&confirm('Kirim password ke member via WhatsApp sekarang?'))sendWa(r.member)}catch(err){$('#eErr').textContent=err.message}}}
+  const r=await api({a:'a_save',email:$('#eE').value.trim(),nama:$('#eN').value,wa:$('#eW').value,hwid:$('#eH').value,status:st,role:$('#eR').value,expired:$('#eX').value,cat:$('#eC').value,pass:$('#eP').value});
+  d.close();await load();toast('Tersimpan. Key: '+(r.member.key||'(isi HWID dulu)'));if(r.member.key&&r.member.status==='AKTIF'&&!r.member.act&&confirm('Kirim key ke member via WhatsApp sekarang?'))sendWa(r.member)}catch(err){$('#eErr').textContent=err.message}}}
 $('#bNp').onclick=async()=>{try{await api({a:'a_pass',baru:$('#np').value});$('#np').value='';toast('Password admin diganti')}catch(e){toast(e.message)}};
 if(TOK&&URL_)start();
 </script>
