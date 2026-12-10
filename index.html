@@ -357,7 +357,7 @@ function dlHTML(){const tipe=[...new Set(Object.values(S.data.notas).flatMap(n=>
  return `<datalist id="dlTipe">${tipe.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dlSvc">${cfg().layanan.split(',').map(t=>`<option value="${esc(t.trim())}">`).join('')}</datalist>`}
 function stokUsage(items){const u={};(items||[]).forEach(i=>{if(i.stokId)u[i.stokId]=(u[i.stokId]||0)+(+i.qty||1)});return u}
 function adjStok(oldItems,newItems){const o=stokUsage(oldItems),n=stokUsage(newItems);new Set([...Object.keys(o),...Object.keys(n)]).forEach(id=>{const s=S.data.stok[id];const d=(n[id]||0)-(o[id]||0);if(s&&d){s.q=Math.max(0,(+s.q||0)-d);enqueue({t:'stok',op:'put',id,v:s})}})}
-function saveNota(print){
+function saveNota(print,wa){
  const f=form;f.tgl=$('#fTgl').value;f.nama=$('#fNama').value.trim();f.hp=$('#fHp').value.trim();f.ket=$('#fKet').value.trim();f.st=$('#fSt').value;f.war=+$('#fWar').value||0;f.rw=$('#fRw').checked?1:0;
  if(!f.tgl)return toast('Tanggal wajib diisi');
  const items=f.items.filter(i=>i.svc||i.tipe||+i.biaya).map(i=>({tipe:i.tipe.trim(),svc:i.svc.trim(),biaya:+i.biaya||0,merah:+i.merah||0,putih:+i.putih||0,tek:i.tek,pct:calcItem(i).pct,stokId:i.stokId||'',qty:i.stokId?(+i.qty||1):0}));
@@ -366,8 +366,9 @@ function saveNota(print){
  if(!f.id&&Object.values(S.data.notas).some(n=>n.no===f.no))f.no=genNo(f.tgl);
  const n={id,tgl:f.tgl,no:f.no||genNo(f.tgl),c:f.c||old?.c||genCode(),nama:f.nama,hp:f.hp,metode:f.metode,ket:f.ket,items,st:f.st,war:f.war,rw:f.rw,done:f.done||'',pick:f.pick||'',cr:old?.cr||Date.now(),upd:Date.now()};stampStatus(n);
  adjStok(old?.items,items);S.data.notas[id]=n;enqueue({t:'nota',op:'put',id,v:n});LS.set('kp_tek',items[0].tek);
- toast('Nota '+n.no+' tersimpan');form=newForm(f);fillForm();V.kasir.list();if(print)printNota(n);
+ toast('Nota '+n.no+' tersimpan');form=newForm(f);fillForm();V.kasir.list();if(print)printNota(n);if(wa)sendWa(n);
 }
+function sendWa(n){const u=waCust(n);if(!u)return toast('Isi No HP pelanggan dulu agar bisa kirim WA');window.open(u,'_blank','noopener')}
 function editNota(id){const n=S.data.notas[id];if(!n)return;form={id:n.id,no:n.no,c:n.c||'',tgl:n.tgl,nama:n.nama,hp:n.hp||'',metode:n.metode,ket:n.ket,st:n.st||'Diterima',war:n.war||0,rw:n.rw||0,done:n.done||'',pick:n.pick||'',items:n.items.map(i=>({...i,pct0:i.pct,tek0:i.tek}))};go('kasir');fillForm()}
 function delNota(id){const n=S.data.notas[id];if(!n||!confirm(`Hapus nota ${n.no||''} ${n.nama||''}?`))return;adjStok(n.items,[]);delete S.data.notas[id];enqueue({t:'nota',op:'del',id});onData();toast('Nota dihapus')}
 function pickStok(){
@@ -384,7 +385,7 @@ function nowListHTML(){const day=form?.tgl||todayStr(),l=Object.values(S.data.no
  return `<h3>Nota ${fmtTgl(day)} <span class="badge">${l.length}</span></h3>`+(l.length?`<div class="nl">`+l.map(n=>{const t=n.items.reduce((s,i)=>s+(+i.biaya||0),0);
   return `<div class="ni"><div class="ni-top"><span class="ni-no">${esc(n.no)}</span><span class="st ${stCls(n.st)}">${esc(stLbl(n.st))}</span><span class="sp"></span><b>${rp(t)}</b></div>
   <div class="ni-mid"><b>${esc(n.nama||'(tanpa nama)')}</b> <span class="mut">• ${esc(n.metode)}</span><br><small class="mut">${n.items.map(i=>esc((i.tipe+' '+i.svc).trim())).join(' • ')}</small></div>
-  <div class="ni-act"><button class="sm" data-act="print" data-id="${n.id}">Cetak</button><button class="sm" data-act="edit" data-id="${n.id}">Edit</button><button class="sm bad" data-act="del" data-id="${n.id}">Hapus</button></div></div>`}).join('')+`</div>`:'<p class="mut">Belum ada nota pada tanggal ini.</p>')}
+  <div class="ni-act"><button class="sm" data-act="waNota" data-id="${n.id}">WA</button><button class="sm" data-act="print" data-id="${n.id}">Cetak</button><button class="sm" data-act="edit" data-id="${n.id}">Edit</button><button class="sm bad" data-act="del" data-id="${n.id}">Hapus</button></div></div>`}).join('')+`</div>`:'<p class="mut">Belum ada nota pada tanggal ini.</p>')}
 const V={};
 V.kasir={render(){
  if(!form)form=newForm();
@@ -398,7 +399,7 @@ V.kasir={render(){
  </div></div>
  <aside class="kside"><div class="card ksum"><div class="row"><h3 style="margin:0">Ringkasan</h3><span class="sp"></span><span class="mut" id="kCnt" style="font-size:.85rem"></span></div>
   <div class="big"><small>Total tagihan</small><b id="kTot">Rp 0</b></div><dl id="ksum"></dl>
-  <button class="pri wide" data-act="save" id="kSv">Simpan nota</button><div class="row" style="margin-top:.5rem"><button class="grow" data-act="savePrint">Simpan & cetak</button><button class="grow" data-act="reset">Kosongkan</button></div></div>
+  <button class="pri wide" data-act="save" id="kSv">Simpan nota</button><div class="row" style="margin-top:.5rem"><button class="grow" data-act="savePrint">Simpan & cetak</button><button class="grow" data-act="saveWa">Simpan & kirim WA</button><button class="grow" data-act="reset">Kosongkan</button></div></div>
   <div class="card" id="klist"></div></aside></div>`;
  fillForm();V.kasir.list();
  const m=$('#main');
@@ -412,7 +413,7 @@ V.kasir={render(){
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='addItem'){form.items.push(newItem(form.items[form.items.length-1]?.tek));focusIdx=form.items.length-1;$('#items').innerHTML=itemsHTML();sumForm();$(`.it[data-i="${focusIdx}"] [data-f=tipe]`)?.focus()}
   else if(a==='rmItem'){form.items.splice(+b.closest('.it').dataset.i,1);focusIdx=0;$('#items').innerHTML=itemsHTML();sumForm()}
-  else if(a==='pick')pickStok();else if(a==='save')saveNota(false);else if(a==='savePrint')saveNota(true);
+  else if(a==='pick')pickStok();else if(a==='save')saveNota(false);else if(a==='savePrint')saveNota(true);else if(a==='saveWa')saveNota(false,true);else if(a==='waNota')sendWa(S.data.notas[id]);
   else if(a==='reset'||a==='cancel'){form=newForm(form);fillForm();V.kasir.list()}else if(a==='edit')editNota(id);else if(a==='del')delNota(id);else if(a==='print')printNota(S.data.notas[id])}},
  list(){const l=$('#klist');if(l)l.innerHTML=nowListHTML();const dl=$('#dlTipe');if(dl)dl.outerHTML=dlHTML().split('</datalist>')[0]+'</datalist>'}};
 
@@ -526,8 +527,8 @@ function stampStatus(n){const t=todayStr();if(n.st==='Selesai'){n.done=n.done||t
 function setStatus(id,st){const n=S.data.notas[id];if(!n||n.st===st)return;n.st=st;stampStatus(n);n.upd=Date.now();enqueue({t:'nota',op:'put',id,v:n});onData()}
 function lacakLink(n){const m=(getUrl().match(/\/macros\/s\/([A-Za-z0-9_-]{20,200})\//)||[])[1];if(!m||!n.c)return'';const base=cfg().lacakUrl||new URL('lacak.html',location.href).href;return base+'?s='+m+'&c='+n.c}
 const devOf=n=>[...new Set((n.items||[]).map(i=>i.tipe).filter(Boolean))].join(' / ');
-function waCust(n){const hp=normWa(n.hp);if(!hp)return'';const lk=lacakLink(n);
- const msg={Diterima:'sudah kami terima',Dikerjakan:'sedang dikerjakan','Menunggu konfirmasi':'menunggu persetujuan Anda atas rincian biaya',Selesai:'sudah selesai dan siap diambil',Diambil:'sudah diserahkan. Terima kasih',Dibatalkan:'pengerjaannya dibatalkan, unit bisa diambil kembali'}[n.st||'Diterima'];
+function waCust(n){const hp=normWa(n.hp);if(!hp)return'';const tot=(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0);const lk=lacakLink(n);
+ const msg={Diterima:'sudah kami terima',Dikerjakan:'sedang dikerjakan','Menunggu konfirmasi':'menunggu persetujuan Anda atas rincian biaya (total '+rp(tot)+')',Selesai:'sudah selesai dan siap diambil (total '+rp(tot)+')',Diambil:'sudah diserahkan. Terima kasih',Dibatalkan:'pengerjaannya dibatalkan, unit bisa diambil kembali'}[n.st||'Diterima'];
  return'https://wa.me/'+hp+'?text='+encodeURIComponent(`Halo ${n.nama||''}, unit ${devOf(n)} (nota ${n.no}) ${msg}.`+(lk?`\nLacak status: ${lk}`:'')+`\n${cfg().toko}`)}
 function printHtml(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.contentDocument.open();f.contentDocument.write(html);f.contentDocument.close();
  setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)},250)}

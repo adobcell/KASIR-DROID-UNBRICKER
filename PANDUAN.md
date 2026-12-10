@@ -85,3 +85,14 @@ Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaa
 - Tab menampilkan bar progres ke batas, sisa omzet bebas pajak, proyeksi omzet setahun, perkiraan bulan melewati batas, rincian per bulan dengan tanggal setor (tanggal 15 bulan berikutnya) dan tombol "Tandai disetor".
 - Opsi "Sisihkan pajak bulan berjalan sebelum zakat dan hak karyawan" membuat pajak bulan itu dikurangkan di Tim → Gaji sebelum zakat dihitung. Opsi ini hanya memengaruhi perhitungan gaji di aplikasi, tidak mengubah sheet laporan bulanan.
 - Ini alat bantu hitung, bukan nasihat pajak. Cocokkan dengan KPP atau konsultan pajak.
+
+## 13. Perbaikan sheet laporan (Code.gs terbaru)
+
+- Kolom PERSENTASE, CLEAN MARGIN, dan ZAKAT TOKO yang tadinya #ERROR! sudah diperbaiki. Penyebabnya, rumus memakai angka desimal bertitik (0.05) yang ditolak Google Sheets berbahasa Indonesia. Sekarang memakai bilangan bulat (=I4*500/10000).
+- Kolom NO di laporan bulanan kini berisi **nomor nota** (mis. 20261211-001) pada baris pertama tiap nota.
+- Setelah menempel Code.gs baru dan Deploy → New version, buka sheet lalu jalankan sekali menu KASIR → Bangun ulang semua laporan bulanan (atau simpan satu nota baru) agar semua bulan dibuat ulang dengan rumus baru.
+
+## 14. Kirim WA ke pelanggan
+
+- Form Nota Baru: isi No HP pelanggan, lalu tekan **Simpan & kirim WA**. WhatsApp terbuka dengan pesan sesuai status nota, link lacak, dan total biaya (untuk status Menunggu konfirmasi dan Selesai).
+- Daftar nota di sebelah kanan form Kasir dan tab **Unit** punya tombol **WA** per nota untuk mengirim ulang pesan setelah status diganti.
