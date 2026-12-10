@@ -2,7 +2,8 @@
 
 Isi paket
 - `Code.gs` + `appsscript.json` → backend Google Apps Script (database = Google Sheet)
-- `index.html` (+ `config.js`, `sw.js`, `manifest.webmanifest`, ikon, `stok_awal.json`) → aplikasi kasir (PWA, bisa di-install di HP/PC)
+- `index.html` (+ `config.js`, `sw.js`, `manifest.webmanifest`, 4 ikon, `qr.js`, `tertib.js`, `stok_awal.json`) → aplikasi kasir (PWA, bisa di-install di HP/PC)
+- `lacak.html` → halaman publik untuk pelanggan (status unit, tanpa harga & data pribadi)
 - `admin.html` → panel admin: daftar member, HWID, password, masa aktif, blokir
 
 ## 1. Pasang backend (sekali saja)
@@ -36,7 +37,51 @@ Isi paket
 - **Atur** (hanya OWNER): nama toko, % komisi per teknisi (DION, FAHRUL, OWNER, IQBAL), zakat 2,5 %, ukuran kertas nota 58/80/A5.
 - Offline: nota tetap bisa dicatat tanpa internet; otomatis terkirim saat online (indikator di pojok kanan atas).
 
-## 5. Catatan penting
+## 5. Status unit, lacak, garansi (baru)
+- Tiap nota punya **status**: Diterima → Dikerjakan → Menunggu konfirmasi → Selesai → Diambil (atau Dibatalkan), **garansi (hari)**, **No WA pelanggan**, dan kode lacak otomatis.
+- Tab **Unit** = antrean: ubah status dengan satu pilihan, tombol **WA** (kabar otomatis ke pelanggan beserta link lacak), **Link**, **Cetak**. Unit belum diambil > 7 hari ditandai *menggantung*.
+- **Nota cetak** memuat QR "scan untuk lacak status unit" dan garansi. Pelanggan membuka `lacak.html` (harus ikut diunggah ke hosting yang sama). QR/link hanya muncul jika URL server berbentuk `https://script.google.com/macros/s/…/exec`.
+- Redeploy Apps Script setelah mengganti `Code.gs` (Manage deployments → Edit → New version) agar halaman lacak aktif.
+
+## 6. Tim (baru)
+- **Tata Tertib**: tampil dari `tertib.js` dengan [NAMA TOKO] otomatis terisi; Owner bisa edit/kembalikan bawaan, semua bisa cetak.
+- **Absensi & Bonus Rajin** (Owner): catat HADIR/TELAT/IZIN/SAKIT/ALPA/LIBUR per teknisi; rekap bulanan menghitung syarat bonus (izin ≤ 1, telat ≤ 2, tanpa alpa, zero rework, tanpa nota menggantung). "Rework" diberi centang di nota.
+- **Kasbon** (Owner): catat, tandai lunas, total belum lunas per orang.
+
+## 7. Catatan penting
 - **HWID di browser** adalah ID perangkat+browser (gabungan ciri perangkat dan kode unik yang tersimpan di browser), bukan nomor seri motherboard/disk. Jika data browser dihapus atau ganti browser, HWID berubah → admin cukup mengganti HWID member.
-- Rumus laba mengikuti file asli: **Laba = Biaya − Nota Merah**. Jika nota putih juga ingin mengurangi laba, centang di *Atur → Perhitungan*.
+- **Nota merah** = part/modal belum dibayar (nota), **Nota putih** = part dll yang dibeli cash. Keduanya mengurangi laba: Laba = Biaya − Nota Merah − Nota Putih (bisa dimatikan di *Atur → Perhitungan*).
 - Password admin & kunci rahasia hanya tersimpan di Script Properties Apps Script Anda, tidak ada di file aplikasi.
+
+## 8. Gaji & bonus (Tim → Gaji, khusus Owner)
+Urutan hitung tiap bulan: **clean margin sebulan → zakat 2,5 % dikeluarkan dulu → sisa dibagi hak karyawan → sisa owner**.
+- Gaji pokok Rp1.000.000 + tunjangan kerja Rp500.000
+- Bonus pengerjaan 5 % per item (persentase teknisi yang sudah ada)
+- Bonus margin clean 1 % (dari margin setelah zakat; per karyawan, bisa diubah jadi dibagi rata)
+- Uang absensi Rp200.000/bulan = Rp50.000 per minggu (minggu 1–7, 8–14, 15–21, 22–akhir); gugur bila ada ALPA/IZIN atau telat melebihi toleransi
+- Semua angka bisa diubah di *Atur → Gaji & bonus karyawan*; centang "digaji" per orang. Slip gaji bisa dicetak.
+
+## 9. Tema & tampilan
+Tombol **🎨 Tema** (kanan atas, juga di layar login dan menu Akun) mengatur, per perangkat: mode Otomatis/Terang/Gelap, warna aksen (6 pilihan, termasuk Biru Droid), ukuran teks (14–20 px), kerapatan, posisi menu (samping/bawah), lebar halaman, Kasir 2 kolom, dan kontras tinggi.
+
+## 10. Pembaruan v2
+
+- **No nota otomatis**: terbuat begitu form Nota Baru dibuka, format `TAHUN-BULAN-TANGGAL-URUT` (mis. `20261210-004`). Ikut berubah bila tanggal diganti, dan dicek ulang saat simpan agar tidak kembar.
+- **Format rupiah**: semua kolom harga/nominal memakai titik ribuan otomatis (1.234.567); yang tersimpan tetap angka.
+- **Tanggal pengeluaran**: kolom tanggal + tombol Hari ini/Kemarin, daftar dikelompokkan per tanggal dengan subtotal harian. Di Laporan dan Sheet bulanan, tanggal tampil di setiap baris pengeluaran.
+- **Kasbon tim**: bisa dicicil (tombol Bayar, riwayat cicilan) dan bisa **dipotong dari gaji** di slip gaji (Tim → Gaji).
+- **Tab Utang**: Hutang (kita berutang ke supplier) dan Piutang (orang berutang ke kita): nominal, jatuh tempo, cicilan, status lunas, tombol Tagih lewat WA. Tersimpan di sheet `DB_HUTANG`.
+- **Update backend**: buka Apps Script, tempel `Code.gs` terbaru, lalu Deploy → Manage deployments → Edit → New version. Sheet dan kolom baru dibuat otomatis.
+
+## 11. Status unit & berangkas unit
+
+Urutan status: 1. Dicek teknisi → 2. Menunggu konfirmasi pelanggan → 3. Proses dikerjakan → 4. Selesai (unit masih di toko) → 5. Diambil / serah terima. Unit yang dibatalkan memakai status "Batal (unit masih di toko)" sampai diserahkan, lalu diubah ke Diambil.
+Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaan) memuat semua unit yang belum diserahkan, diurutkan dari yang paling lama, lengkap dengan lama di toko. Status bisa diganti langsung dari daftar, dan tanggal selesai/ambil tercatat otomatis.
+
+## 12. Pajak tahunan (tab Pajak, khusus owner)
+
+- Dasar hitung: omzet bruto = total tagihan semua nota (tunai + TF), nota Dibatalkan tidak dihitung.
+- Pajak baru muncul setelah omzet kumulatif setahun melewati batas (bawaan Rp500.000.000), dan hanya atas kelebihannya. Tarif bawaan 0,5% (bisa diubah di tab ini).
+- Tab menampilkan bar progres ke batas, sisa omzet bebas pajak, proyeksi omzet setahun, perkiraan bulan melewati batas, rincian per bulan dengan tanggal setor (tanggal 15 bulan berikutnya) dan tombol "Tandai disetor".
+- Opsi "Sisihkan pajak bulan berjalan sebelum zakat dan hak karyawan" membuat pajak bulan itu dikurangkan di Tim → Gaji sebelum zakat dihitung. Opsi ini hanya memengaruhi perhitungan gaji di aplikasi, tidak mengubah sheet laporan bulanan.
+- Ini alat bantu hitung, bukan nasihat pajak. Cocokkan dengan KPP atau konsultan pajak.
