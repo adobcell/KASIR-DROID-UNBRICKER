@@ -42,7 +42,7 @@ h2{font:700 1.05rem/1.2 'Archivo',system-ui,sans-serif;margin:0}
 (function(){
 'use strict';
 var BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-var q=new URLSearchParams(location.search),S=q.get('s')||'',C=(q.get('c')||'').toLowerCase();
+var q=new URLSearchParams(location.search),S=q.get('s')||'',C=(q.get('c')||'').toLowerCase(),T=(q.get('t')||'').toUpperCase();
 var app=document.getElementById('app'),timer=null,last=null;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fdate(s){var p=String(s||'').split('-');return p.length===3?(+p[2])+' '+BULAN[+p[1]-1]+' '+p[0]:'';}
@@ -75,7 +75,7 @@ function view(d){
 function fail(msg,sub){app.innerHTML='<div class="card"><h2>'+esc(msg)+'</h2><span class="muted">'+esc(sub||'')+'</span><div><button class="btn" id="rf">Coba lagi</button></div></div>';var b=document.getElementById('rf');if(b)b.onclick=load;}
 function load(){
  if(!/^[A-Za-z0-9_-]{20,200}$/.test(S)||!/^[a-z0-9]{8,20}$/.test(C)){fail('Tautan tidak valid','Mohon pindai ulang QR di nota atau minta tautan baru ke toko.');return;}
- fetch('https://script.google.com/macros/s/'+S+'/exec?lacak='+encodeURIComponent(C),{redirect:'follow'}).then(function(r){return r.json();}).then(function(d){
+ fetch('https://script.google.com/macros/s/'+S+'/exec?lacak='+encodeURIComponent(C)+(T?'&t='+encodeURIComponent(T):''),{redirect:'follow'}).then(function(r){return r.json();}).then(function(d){
   if(d&&d.ok){last=d;view(d);}
   else if(d&&d.error==='notfound')fail('Unit tidak ditemukan','Nota mungkin belum tersinkron atau tautan salah. Silakan hubungi toko.');
   else fail('Belum dapat dimuat','Coba lagi sebentar.');

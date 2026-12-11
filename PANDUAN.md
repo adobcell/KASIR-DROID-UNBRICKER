@@ -107,3 +107,21 @@ Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaa
 6. **Lupa password:** admin menekan **Reset password** dan menyampaikan password sementara. Member menggantinya sendiri di menu Akun → Ganti password.
 7. Akun lama (dibuat admin atau versi sebelumnya) yang belum punya password: buka tab *Daftar baru* dengan Gmail dan No WA yang sama, lalu buat password. Jika perangkatnya sama dan sudah AKTIF, langsung bisa masuk.
 - Setelah menempel `Code.gs` baru dan Deploy → New version, `setupAwal` tidak lagi menimpa password admin yang sudah diganti.
+
+## 16. Satu Google Sheet per toko (v2.1)
+
+- **Toko utama** = Google Sheet Anda yang sekarang. Semua member lama tetap di sini, tidak ada yang berubah.
+- **Toko baru** = Google Sheet terpisah, dibuat otomatis di Google Drive Anda saat Anda menekan **Setujui & buat key** lalu memilih OK pada pertanyaan "Buat database terpisah", atau tombol **Buat database toko** di baris member. Member itu menjadi OWNER toko tersebut.
+- Pemilik toko hanya bisa **melihat** sheet-nya (dibagikan sebagai Viewer ke Gmail-nya). Data hanya berubah lewat aplikasi.
+- **Karyawan toko lain**: Edit member, pilih kolom **Toko**. Karyawan memakai data toko pemilik, dan ikut berhenti bila langganan pemilik diblokir atau habis.
+- Link lacak otomatis menyertakan kode toko, jadi nota toko A tidak bisa dibuka dari toko B.
+- Sheet toko tersimpan di folder utama Google Drive Anda dengan nama `KASIR - <nama toko> (<ID>)`. Pindahkan ke folder sendiri bila mau.
+
+**Langkah memasang:** tempel Code.gs baru, Simpan, Deploy > Manage deployments > Edit > New version. Kolom TOKO di sheet MEMBER dan sheet TOKO dibuat otomatis. Pertama kali membuat toko, Google meminta izin tambahan: pilih Izinkan.
+
+## 17. Printer Bluetooth langsung, ambil kontak, total unit diambil (v2.2)
+
+- Tombol **🖨 Printer** di bagian atas: Cari & hubungkan printer, Tes cetak, Putuskan. Setelah terhubung, tombol Cetak mencetak langsung tanpa dialog. Bila putus, aplikasi menyambung ulang sendiri saat cetak.
+- Hanya printer thermal **BLE** (Chrome Android atau komputer, alamat https). Printer Bluetooth klasik tidak muncul di daftar: pakai mode Dialog cetak browser dengan aplikasi RawBT.
+- Nota Baru: tombol **Ambil dari kontak HP** (Chrome Android) dan nama pelanggan lama mengisi no WA otomatis.
+- Tab Unit: tile **Sudah diambil (total)** dan **Diambil bulan ini**, bisa diklik untuk membuka riwayat.

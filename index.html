@@ -49,7 +49,7 @@ header{display:flex;gap:.6rem;align-items:center;padding:.7rem 1rem;background:v
 header input[type=month]{width:auto}
 main{padding:1rem;max-width:1250px;width:100%}
 html[data-width=full] main{max-width:none}
-.pill{font-size:.78rem;padding:.25rem .6rem;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.pill.on{border-color:#15803d;color:#15803d}.pill{font-size:.78rem;padding:.25rem .6rem;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
 .pill.ok{color:var(--ok)}.pill.off{color:var(--warn)}.pill.sy{color:var(--pri)}
 html[data-navmode=bottom] #app{flex-direction:column}
 html[data-navmode=bottom] nav{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;z-index:20;border-right:0;border-top:1px solid var(--line);padding:.3rem;gap:0;padding-bottom:calc(.3rem + env(safe-area-inset-bottom));overflow-x:auto}
@@ -171,7 +171,7 @@ thApply();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change
   </form>
   <div id="lAct" class="hide lact"></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
-  <div class="row"><span class="mut" style="font-size:.78rem">Lupa password atau ganti perangkat? Hubungi admin.</span><span class="sp"></span><button class="sm" id="tgSrv" type="button">⚙ Server</button></div>
+  <div class="row"><span class="mut" style="font-size:.78rem">Lupa password atau ganti perangkat? Hubungi admin.</span><span class="sp"></span><button class="sm hide" id="tgSrv" type="button">⚙ Server</button></div>
   <div id="pSrv" class="hide grid" style="margin-top:.8rem">
    <div><label>URL Web App (Apps Script)</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
    <button id="sSave" type="button">Simpan & tes koneksi</button><div class="err" id="sMsg"></div>
@@ -186,6 +186,7 @@ thApply();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change
   <header>
    <b id="hdTitle" style="font-size:1rem">Kasir</b><span class="sp"></span>
    <input type="month" id="ymSel" title="Bulan laporan">
+   <button class="pill" id="prBtn" title="Hubungkan printer thermal Bluetooth">🖨 Printer</button>
    <button class="pill" id="thBtn" title="Atur tema, ukuran teks, tata letak">🎨 Tema</button>
    <button class="pill" id="pill" title="Sinkronkan sekarang">…</button>
   </header>
@@ -209,7 +210,8 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 const CONF=window.APP_CONFIG||{};
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.remove('hide');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.add('hide'),2600)}
-const getUrl=()=>(LS.get('kp_url','')||CONF.API_URL||'').trim();
+const DEFAULT_URL='https://script.google.com/macros/s/AKfycbzqa8DBqAMDTHX7HKfoK6vaOS6IWnZ020iR_HXt8zjBoGL8MN-vPRDO7XQsTME69aXT/exec';
+const getUrl=()=>(CONF.API_URL||DEFAULT_URL||LS.get('kp_url','')||'').trim();
 
 /* ============ HWID perangkat ============ */
 function cyrb53(str,seed=0){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
@@ -294,6 +296,7 @@ function loginGuide(err){
  else if(c==='nopass')lAct(`<p><b>Password belum dibuat.</b> Buat password Anda sendiri di tab Daftar baru.</p><button type="button" id="gReg">Buka tab Daftar</button>`);
  else if(c==='pending'||c==='hwid')lAct(`<p><b>${c==='pending'?'Menunggu persetujuan admin.':'Perangkat ini belum terdaftar.'}</b> Kirim HWID Anda ke admin. Admin mengunci HWID lalu mengirim <b>key</b> lewat WhatsApp.</p>${waBtn()}`);
  else if(c==='needkey'||c==='badkey')keyBox(c==='badkey'?err.message:'');
+ else if(c==='tokoexp'||c==='notoko')lAct(`<p><b>${esc(err.message)}</b></p>${waBtn('Hubungi admin')}`);
  else if(c==='expired')lAct(`<p><b>Masa aktif habis.</b> Hubungi admin untuk perpanjang.</p>${waBtn('Hubungi admin untuk perpanjang')}`);
  else lAct('');
  const g=$('#gReg');if(g)g.onclick=()=>loginTab('reg')}
@@ -385,8 +388,15 @@ function fillForm(){const f=form;$('#fTgl').value=f.tgl;$('#fNama').value=f.nama
  $$('#fMet button').forEach(b=>b.classList.toggle('on',b.dataset.m===f.metode));$('#fNo').textContent=f.no;
  $('#items').innerHTML=itemsHTML();sumForm();$('#quick').innerHTML=quickSvc().map(x=>`<button class="sm" data-svc="${esc(x)}">${esc(x)}</button>`).join('');
  $('#kTitle').textContent=f.id?'Edit Nota':'Nota Baru';$('#kCancel').classList.toggle('hide',!f.id);$('#kSv').textContent=f.id?'Simpan perubahan':'Simpan nota'}
+function custMap(){const m={};Object.values(S.data.notas).sort((a,b)=>(a.cr||0)-(b.cr||0)).forEach(n=>{const k=(n.nama||'').trim();if(k&&k.length>1)m[k]=n.hp||m[k]||''});return Object.fromEntries(Object.entries(m).slice(-400))}
+async function pickKontak(){
+ if(!(navigator.contacts&&navigator.contacts.select)){toast('Ambil kontak hanya didukung Chrome di Android (alamat https). Ketik nama pelanggan lama untuk mengisi otomatis.');return}
+ try{const r=await navigator.contacts.select(['name','tel'],{multiple:false});if(!r||!r.length)return;const c=r[0],nm=(c.name&&c.name[0]||'').trim(),tel=((c.tel&&c.tel[0])||'').replace(/[^\d+]/g,'').replace(/^\+62/,'0').replace(/^62/,'0');
+  if(nm)$('#fNama').value=nm;if(tel)$('#fHp').value=tel;toast(nm?`Kontak: ${nm}`:'Kontak dipilih')}catch(e){if(e&&e.name!=='AbortError')toast('Gagal membuka kontak: '+(e.message||e))}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#fKon'))pickKontak()});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='fNama'){const h=custMap()[e.target.value.trim()],t=$('#fHp');if(h&&t&&!t.value)t.value=h}});
 function dlHTML(){const tipe=[...new Set(Object.values(S.data.notas).flatMap(n=>(n.items||[]).map(i=>i.tipe)).filter(Boolean))].slice(-300);
- return `<datalist id="dlTipe">${tipe.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dlSvc">${cfg().layanan.split(',').map(t=>`<option value="${esc(t.trim())}">`).join('')}</datalist>`}
+ return `<datalist id="dlTipe">${tipe.map(t=>`<option value="${esc(t)}">`).join('')}</datalist><datalist id="dlCust">${Object.entries(custMap()).map(([n,h])=>`<option value="${esc(n)}">${esc(h)}</option>`).join('')}</datalist><datalist id="dlSvc">${cfg().layanan.split(',').map(t=>`<option value="${esc(t.trim())}">`).join('')}</datalist>`}
 function stokUsage(items){const u={};(items||[]).forEach(i=>{if(i.stokId)u[i.stokId]=(u[i.stokId]||0)+(+i.qty||1)});return u}
 function adjStok(oldItems,newItems){const o=stokUsage(oldItems),n=stokUsage(newItems);new Set([...Object.keys(o),...Object.keys(n)]).forEach(id=>{const s=S.data.stok[id];const d=(n[id]||0)-(o[id]||0);if(s&&d){s.q=Math.max(0,(+s.q||0)-d);enqueue({t:'stok',op:'put',id,v:s})}})}
 function saveNota(print,wa){
@@ -423,7 +433,7 @@ V.kasir={render(){
  if(!form)form=newForm();
  $('#main').innerHTML=dlHTML()+`<div class="k2"><div class="kcol"><div class="card kf" id="kform">
   <div class="kf-head"><div><div class="kf-t" id="kTitle">Nota Baru</div><div class="mut" style="font-size:.85rem">Isi data pelanggan, unit, dan layanan</div></div><span class="sp"></span><button class="sm hide" id="kCancel" data-act="cancel">Batal edit</button><div class="kf-no"><small>No. Nota</small><b id="fNo">—</b></div></div>
-  <section class="ks"><h4><i>1</i>Pelanggan</h4><div class="grid g3"><div><label>Tanggal</label><input type="date" id="fTgl"></div><div><label>Nama / No user</label><input id="fNama" placeholder="Nama pelanggan (opsional)"></div><div><label>No WA pelanggan</label><input id="fHp" type="tel" inputmode="tel" placeholder="08… untuk kabar & lacak"></div></div></section>
+  <section class="ks"><h4><i>1</i>Pelanggan</h4><div class="grid g3"><div><label>Tanggal</label><input type="date" id="fTgl"></div><div><label>Nama / No user</label><input id="fNama" list="dlCust" autocomplete="off" placeholder="Nama pelanggan (opsional)"></div><div><label>No WA pelanggan</label><input id="fHp" type="tel" inputmode="tel" placeholder="08… untuk kabar & lacak"></div></div><div class="row" style="margin-top:.5rem"><button class="sm" type="button" id="fKon">📇 Ambil dari kontak HP</button><span class="mut" style="font-size:.78rem">atau ketik nama: pelanggan lama terisi otomatis</span></div></section>
   <section class="ks"><h4><i>2</i>Unit & layanan<span class="sp"></span><button class="sm" data-act="pick">📦 Dari stok</button></h4><div class="chips" id="quick" style="margin-bottom:.7rem"></div><div id="items"></div><button class="dash" data-act="addItem">＋ Tambah item</button></section>
   <section class="ks"><h4><i>3</i>Pembayaran & status</h4><div class="grid g3"><div><label>Metode bayar</label><div class="seg" id="fMet"><button data-m="CASH" type="button">CASH</button><button data-m="TF" type="button">TF</button></div></div>
    <div><label>Status unit</label><select id="fSt">${stOpt()}</select></div><div><label>Garansi (hari)</label><input id="fWar" type="number" min="0" inputmode="numeric"></div></div>
@@ -450,7 +460,76 @@ V.kasir={render(){
  list(){const l=$('#klist');if(l)l.innerHTML=nowListHTML();const dl=$('#dlTipe');if(dl)dl.outerHTML=dlHTML().split('</datalist>')[0]+'</datalist>'}};
 
 /* ============ cetak nota ============ */
-function printNota(n){if(!n)return;const c=cfg(),w=c.kertas==='A5'?'148mm':c.kertas==='80'?'72mm':'48mm',tot=n.items.reduce((s,i)=>s+(+i.biaya||0),0),lk=lacakLink(n);
+
+/* ===== Printer thermal Bluetooth langsung (Web Bluetooth + ESC/POS) ===== */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const BT={dev:null,ch:null,chunk:0,busy:false};
+const BT_SVCS=['0000ff00-0000-1000-8000-00805f9b34fb','000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb','0000ae30-0000-1000-8000-00805f9b34fb','0000fff0-0000-1000-8000-00805f9b34fb','00001101-0000-1000-8000-00805f9b34fb','0000ffb0-0000-1000-8000-00805f9b34fb'];
+const prnMode=()=>LS.get('kp_prnmode','browser'),prnQr=()=>LS.get('kp_prnqr',1)!==0;
+const btOn=()=>!!(BT.dev&&BT.dev.gatt&&BT.dev.gatt.connected&&BT.ch);
+function btUi(){const b=$('#prBtn');if(b){b.textContent=btOn()?'🖨 '+(BT.dev.name||'Printer'):(prnMode()==='bt'?'🖨 Putus':'🖨 Printer');b.classList.toggle('on',btOn())}const d=$('#prSt');if(d)d.innerHTML=btOn()?`<b style="color:var(--ok,#15803d)">● Terhubung: ${esc(BT.dev.name||'Printer')}</b>`:`<b style="color:var(--bad,#c62828)">○ Belum terhubung</b>${LS.get('kp_btname','')?` <span class="mut">(terakhir: ${esc(LS.get('kp_btname',''))})</span>`:''}`}
+async function btFind(server){const svcs=await server.getPrimaryServices();let best=null;for(const sv of svcs){const cs=await sv.getCharacteristics();for(const c of cs){if(c.properties.writeWithoutResponse||c.properties.write){if(!best||(c.properties.writeWithoutResponse&&!best.properties.writeWithoutResponse))best=c}}}return best}
+async function btConnect(pick){
+ if(!navigator.bluetooth)throw Object.assign(new Error('Browser ini tidak mendukung Bluetooth langsung. Pakai Chrome di Android atau komputer (alamat https).'),{code:'NOBT'});
+ if(pick||!BT.dev){const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_SVCS});if(BT.dev&&BT.dev!==d){try{BT.dev.gatt.disconnect()}catch{}}BT.dev=d;BT.chunk=0;d.addEventListener('gattserverdisconnected',()=>{BT.ch=null;btUi()})}
+ const sv=await BT.dev.gatt.connect();BT.ch=await btFind(sv);
+ if(!BT.ch){try{BT.dev.gatt.disconnect()}catch{}throw Object.assign(new Error('Perangkat ini bukan printer BLE, atau tidak punya jalur cetak. Pastikan printer thermal menyala dan jangan dipasangkan ke aplikasi lain.'),{code:'NOCHAR'})}
+ LS.set('kp_btname',BT.dev.name||'Printer');btUi()}
+async function btEnsure(){if(btOn())return;await btConnect(!BT.dev)}
+async function btWrite(bytes){
+ const ch=BT.ch;if(!ch)throw new Error('Printer belum terhubung');let size=BT.chunk||100;
+ for(let i=0;i<bytes.length;){const part=bytes.slice(i,i+size);
+  try{if(ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse)await ch.writeValueWithoutResponse(part);else await ch.writeValue(part)}
+  catch(e){if(size>20){size=20;BT.chunk=20;continue}throw e}
+  i+=part.length;await sleep(size>20?25:35)}}
+function escposNota(n,test){
+ const c=cfg(),W=c.kertas==='80'?48:32,out=[],raw=(...b)=>b.forEach(x=>out.push(x&255));
+ const enc=v=>String(v==null?'':v).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\x20-\x7e]/g,'?');
+ const txt=v=>{for(const ch of enc(v))out.push(ch.charCodeAt(0))},ln=v=>{txt(v);raw(10)},al=x=>raw(27,97,x),bold=x=>raw(27,69,x?1:0);
+ const lr=(a,b)=>{a=enc(a);b=enc(b);const sp=W-a.length-b.length;return sp>0?a+' '.repeat(sp)+b:a.slice(0,Math.max(0,W-b.length-1))+' '+b};
+ const wrap=(v,w)=>{const r=[];let t=enc(v);while(t.length>w){let k=t.lastIndexOf(' ',w);if(k<w/2)k=w;r.push(t.slice(0,k).trim());t=t.slice(k).trim()}if(t)r.push(t);return r};
+ const sep=()=>ln('-'.repeat(W));
+ raw(27,64);al(1);bold(1);
+ const tk=enc(c.toko);if(tk.length<=W/2){raw(29,33,0x11);ln(tk);raw(29,33,0)}else wrap(tk,W).forEach(ln);
+ bold(0);if(c.alamat)wrap(c.alamat,W).forEach(ln);if(c.telp)ln('Telp/WA: '+c.telp);sep();al(0);
+ if(test){ln('TES CETAK BLUETOOTH');ln('Lebar kertas: '+(c.kertas==='80'?'80mm (48 kolom)':'58mm (32 kolom)'));ln('0123456789012345678901234567890123456789'.slice(0,W));ln(lr('Kiri','Kanan'));sep()}
+ else{
+  const tot=(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0);
+  ln(lr('No',n.no));ln(lr('Tanggal',fmtTgl(n.tgl)));if(n.nama)ln(lr('Pelanggan',String(n.nama).slice(0,W-10)));ln(lr('Bayar',n.metode));sep();
+  (n.items||[]).forEach(i=>{wrap(i.tipe||'-',W).forEach(ln);ln(lr('  '+String(i.svc||'').slice(0,W-16),rp(i.biaya)))});sep();
+  bold(1);ln(lr('TOTAL',rp(tot)));bold(0);
+  if(n.war)ln('Garansi '+n.war+' hari');
+ }
+ sep();al(1);if(c.footer)wrap(c.footer,W).forEach(ln);
+ const lk=test?'https://adobcell.github.io/':lacakLink(n);
+ if(lk&&prnQr()){const d=[...lk].map(ch=>ch.charCodeAt(0)&127),L=d.length+3;ln('Scan untuk lacak status unit');raw(29,40,107,4,0,49,65,50,0,29,40,107,3,0,49,67,W>32?7:6,29,40,107,3,0,49,69,49,29,40,107,L&255,L>>8,49,80,48,...d,29,40,107,3,0,49,81,48);raw(10)}
+ raw(10,10,10);if(W>32)raw(29,86,66,0);
+ return Uint8Array.from(out)}
+async function btPrintBytes(bytes){if(BT.busy)throw new Error('Printer sedang mencetak');BT.busy=true;try{await btEnsure();await btWrite(bytes)}finally{BT.busy=false}}
+const btMsg=e=>e&&e.name==='NotFoundError'?'Pemilihan printer dibatalkan':(e&&e.name==='SecurityError'?'Bluetooth diblokir browser (butuh alamat https)':(e&&e.message)||String(e));
+async function printNota(n){
+ if(!n)return;
+ if(prnMode()!=='bt')return printNotaBrowser(n);
+ try{await btPrintBytes(escposNota(n));toast('Nota '+n.no+' dicetak ke '+(BT.dev.name||'printer'))}
+ catch(e){if(e&&e.name==='NotFoundError')return toast('Pemilihan printer dibatalkan');toast('Cetak Bluetooth gagal: '+btMsg(e)+'. Membuka dialog cetak biasa…');setTimeout(()=>printNotaBrowser(n),600)}}
+function openPrinter(){
+ const d=dialog(`<h3>🖨 Printer thermal Bluetooth</h3><p id="prSt" style="margin:.2rem 0 .8rem"></p>
+ <div class="grid"><button class="pri" id="prScan" type="button">🔍 Cari & hubungkan printer</button>
+ <div class="row"><button id="prTest" type="button">Tes cetak</button><button id="prOff" type="button">Putuskan</button></div>
+ <div><label>Cara mencetak nota</label><select id="prMode"><option value="bt" ${prnMode()==='bt'?'selected':''}>Bluetooth langsung (tanpa dialog)</option><option value="browser" ${prnMode()!=='bt'?'selected':''}>Dialog cetak browser (A5 / printer lain)</option></select></div>
+ <label style="display:flex;gap:.5rem;align-items:center;font-weight:500"><input type="checkbox" id="prQr" style="width:auto" ${prnQr()?'checked':''}> Cetak QR lacak (matikan bila printer mencetak karakter aneh)</label>
+ <div class="err" id="prErr"></div>
+ <p class="mut" style="font-size:.8rem;margin:0">Langkah: nyalakan printer, nyalakan Bluetooth HP, tekan <b>Cari & hubungkan</b>, pilih nama printer, lalu <b>Tes cetak</b>. Lebar kertas mengikuti Pengaturan (58mm / 80mm). Berfungsi pada printer thermal <b>BLE</b> di Chrome Android atau komputer. Printer yang hanya Bluetooth klasik tidak muncul di daftar; pakai mode Dialog cetak browser dengan aplikasi RawBT.</p>
+ <div class="row"><span class="sp"></span><button type="button" id="prX">Tutup</button></div></div>`);
+ btUi();const er=m=>{$('#prErr').textContent=m||''};
+ $('#prX').onclick=()=>d.close();
+ $('#prScan').onclick=async()=>{er('');const b=$('#prScan');b.disabled=true;b.textContent='Mencari…';try{await btConnect(true);LS.set('kp_prnmode','bt');$('#prMode').value='bt';toast('Terhubung ke '+(BT.dev.name||'printer'))}catch(e){if(!(e&&e.name==='NotFoundError'))er(btMsg(e))}finally{b.disabled=false;b.textContent='🔍 Cari & hubungkan printer';btUi()}};
+ $('#prTest').onclick=async()=>{er('');try{await btPrintBytes(escposNota(null,true));toast('Tes cetak dikirim')}catch(e){er(btMsg(e))}};
+ $('#prOff').onclick=()=>{try{BT.dev&&BT.dev.gatt.disconnect()}catch{};BT.ch=null;btUi();toast('Printer diputus')};
+ $('#prMode').onchange=e=>{LS.set('kp_prnmode',e.target.value);btUi()};
+ $('#prQr').onchange=e=>LS.set('kp_prnqr',e.target.checked?1:0)}
+
+function printNotaBrowser(n){if(!n)return;const c=cfg(),w=c.kertas==='A5'?'148mm':c.kertas==='80'?'72mm':'48mm',tot=n.items.reduce((s,i)=>s+(+i.biaya||0),0),lk=lacakLink(n);
  const qr=lk&&window.qrSvg?`<div style="text-align:center;margin-top:6px">${qrSvg(lk,c.kertas==='A5'?120:100)}<div>Scan untuk lacak status unit</div></div>`:'';
  printHtml(`<html><head><meta charset="utf-8"><title>Nota ${esc(n.no)}</title><style>@page{margin:4mm}body{font:${c.kertas==='A5'?'13px':'11px'}/1.35 monospace;width:${w};margin:0 auto;color:#000}h1{font-size:1.3em;text-align:center;margin:0}p{margin:0;text-align:center}hr{border:0;border-top:1px dashed #000;margin:5px 0}table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:1px 0}.r{text-align:right}.b{font-weight:700}</style></head><body>
  <h1>${esc(c.toko)}</h1>${c.alamat?`<p>${esc(c.alamat)}</p>`:''}${c.telp?`<p>Telp/WA: ${esc(c.telp)}</p>`:''}<hr>
@@ -560,7 +639,7 @@ const genCode=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return[.
 const ageDays=t=>Math.max(0,Math.floor((Date.now()-new Date(t+'T00:00:00'))/864e5));
 function stampStatus(n){const t=todayStr();if(n.st==='Selesai'){n.done=n.done||t;n.pick=''}else if(n.st==='Diambil'){n.done=n.done||t;n.pick=n.pick||t}else if(n.st!=='Dibatalkan'){n.done='';n.pick=''}}
 function setStatus(id,st){const n=S.data.notas[id];if(!n||n.st===st)return;n.st=st;stampStatus(n);n.upd=Date.now();enqueue({t:'nota',op:'put',id,v:n});onData()}
-function lacakLink(n){const m=(getUrl().match(/\/macros\/s\/([A-Za-z0-9_-]{20,200})\//)||[])[1];if(!m||!n.c)return'';const base=cfg().lacakUrl||new URL('lacak.html',location.href).href;return base+'?s='+m+'&c='+n.c}
+function lacakLink(n){const m=(getUrl().match(/\/macros\/s\/([A-Za-z0-9_-]{20,200})\//)||[])[1];if(!m||!n.c)return'';const base=cfg().lacakUrl||new URL('lacak.html',location.href).href;const t=S.sess&&S.sess.member&&S.sess.member.toko||'';return base+'?s='+m+'&c='+n.c+(t?'&t='+t:'')}
 const devOf=n=>[...new Set((n.items||[]).map(i=>i.tipe).filter(Boolean))].join(' / ');
 function waCust(n){const hp=normWa(n.hp);if(!hp)return'';const tot=(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0);const lk=lacakLink(n);
  const msg={Diterima:'sudah kami terima',Dikerjakan:'sedang dikerjakan','Menunggu konfirmasi':'menunggu persetujuan Anda atas rincian biaya (total '+rp(tot)+')',Selesai:'sudah selesai dan siap diambil (total '+rp(tot)+')',Diambil:'sudah diserahkan. Terima kasih',Dibatalkan:'pengerjaannya dibatalkan, unit bisa diambil kembali'}[n.st||'Diterima'];
@@ -572,7 +651,7 @@ function printHtml(html){const f=document.createElement('iframe');f.style.cssTex
 let unitF='toko';
 V.unit={render(){
  $('#main').innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Antrean Unit</h2><span class="sp"></span><button class="sm" data-a="bulk" id="uBulk">Tandai semua “Diambil”</button></div>
- <div id="uSum" class="usum"></div><div class="chips" style="margin:.8rem 0">${[['toko','Di toko'],['proses','Proses'],['siap','Selesai, belum diambil'],['riwayat','Riwayat']].map(x=>`<button data-f="${x[0]}">${x[1]}</button>`).join('')}</div><div id="uL"></div></div>`;
+ <div id="uSum" class="usum"></div><div class="chips" style="margin:.8rem 0">${[['toko','Di toko'],['proses','Proses'],['siap','Selesai, belum diambil'],['riwayat','Sudah diambil (riwayat)']].map(x=>`<button data-f="${x[0]}">${x[1]}</button>`).join('')}</div><div id="uL"></div></div>`;
  const m=$('#main');
  m.onclick=e=>{const b=e.target.closest('[data-f],[data-a]');if(!b)return;if(b.dataset.f){unitF=b.dataset.f;V.unit.list()}else{const a=b.dataset.a,id=b.dataset.id;
   if(a==='bulk'){const l=unitRows();if(l.length&&confirm(`Tandai ${l.length} unit sebagai Diambil?`))l.forEach(n=>setStatus(n.id,'Diambil'))}
@@ -586,12 +665,13 @@ V.unit={render(){
    <td class="n" style="white-space:nowrap">${wa?`<a href="${wa}" target="_blank" rel="noopener"><button class="sm">WA</button></a> `:''}<button class="sm" data-a="link" data-id="${n.id}">Link</button> <button class="sm" data-a="print" data-id="${n.id}">Cetak</button> <button class="sm" data-a="edit" data-id="${n.id}">Edit</button></td></tr>`}).join('')+`</tbody></table></div>`:'<p class="mut">Tidak ada unit.</p>'}};
 const ST_TOKO=['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Dibatalkan'];
 function uSum(){const el=$('#uSum');if(!el)return;const all=Object.values(S.data.notas),c=x=>all.filter(n=>(n.st||'Diterima')===x).length,tot=all.filter(n=>ST_TOKO.includes(n.st||'Diterima')).length;
- el.innerHTML=`<div class="utile big"><b>${tot}</b><span>Unit di toko (berangkas)</span></div>`+['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Dibatalkan'].map(x=>`<div class="utile"><b>${c(x)}</b><span>${esc(stLbl(x).replace(/^\d\. /,''))}</span></div>`).join('')}
+ const dm=all.filter(n=>n.st==='Diambil'),ymn=todayStr().slice(0,7),bln=dm.filter(n=>(n.pick||n.tgl||'').slice(0,7)===ymn).length;
+ el.innerHTML=`<div class="utile big" data-f="toko" style="cursor:pointer"><b>${tot}</b><span>Unit di toko (berangkas)</span></div>`+['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Dibatalkan'].map(x=>`<div class="utile"><b>${c(x)}</b><span>${esc(stLbl(x).replace(/^\d\. /,''))}</span></div>`).join('')+`<div class="utile" data-f="riwayat" style="cursor:pointer;border-color:var(--ok,#15803d)"><b>${dm.length}</b><span>Sudah diambil (total)</span></div><div class="utile" data-f="riwayat" style="cursor:pointer"><b>${bln}</b><span>Diambil bulan ini</span></div>`}
 function unitRows(){const all=Object.values(S.data.notas),P=['Diterima','Dikerjakan','Menunggu konfirmasi'];
  if(unitF==='toko')return all.filter(n=>ST_TOKO.includes(n.st||'Diterima')).sort((a,b)=>a.tgl.localeCompare(b.tgl)||(a.cr||0)-(b.cr||0));
  if(unitF==='proses')return all.filter(n=>P.includes(n.st||'Diterima')).sort((a,b)=>a.tgl.localeCompare(b.tgl)||a.cr-b.cr);
  if(unitF==='siap')return all.filter(n=>n.st==='Selesai').sort((a,b)=>a.tgl.localeCompare(b.tgl));
- return all.filter(n=>n.st==='Diambil').sort((a,b)=>(b.upd||0)-(a.upd||0)).slice(0,60)}
+ return all.filter(n=>n.st==='Diambil').sort((a,b)=>(b.upd||0)-(a.upd||0)).slice(0,300)}
 
 
 /* ============ pajak tahunan (PPh final) ============ */
@@ -762,7 +842,7 @@ function openTheme(){const t=thGet(),seg=(k,o)=>`<div class="chips" style="margi
   $('#thB',d).onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const t2=thGet(),v=b.dataset.v;t2[b.dataset.k]=/^\d+$/.test(v)?+v:v;try{localStorage.setItem('kp_theme',JSON.stringify(t2))}catch{}
    thApply(t2);b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   $('#thRs',d).onclick=()=>{try{localStorage.removeItem('kp_theme')}catch{}thApply();d.close();openTheme()}})}
-$('#thBtn').onclick=openTheme;$('#thBtn2').onclick=openTheme;
+$('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2').onclick=openTheme;
 /* ============ start ============ */
 (function boot(){
  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
