@@ -125,3 +125,39 @@ Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaa
 - Hanya printer thermal **BLE** (Chrome Android atau komputer, alamat https). Printer Bluetooth klasik tidak muncul di daftar: pakai mode Dialog cetak browser dengan aplikasi RawBT.
 - Nota Baru: tombol **Ambil dari kontak HP** (Chrome Android) dan nama pelanggan lama mengisi no WA otomatis.
 - Tab Unit: tile **Sudah diambil (total)** dan **Diambil bulan ini**, bisa diklik untuk membuka riwayat.
+
+## 18. Pembaruan v2.3
+
+**Gaji karyawan**
+- Menu **Laporan** (pemilik) kini memuat kartu *Gaji & pendapatan karyawan* per bulan: komisi, pokok, tunjangan, bonus margin, absensi, total gaji, potongan kasbon, dan jumlah diterima, plus slip gaji dan total semua karyawan.
+- Menu **Atur → Karyawan & gaji**: isi gaji pokok, tunjangan, bonus margin %, dan uang absensi **per orang**. Kosongkan kolomnya bila ingin mengikuti nilai umum di atasnya.
+- **Kasbon:** isi *Cicilan / bulan* saat mencatat kasbon, lalu centang *Potong kasbon otomatis dari gaji* di Atur. Di Laporan muncul tulisan "akan dipotong", dan tombol **Terapkan potongan kasbon** mencatatnya sebagai cicilan. Tombol **Potong** tetap ada untuk potongan manual.
+
+**Nota:** kolom **Diskon**, **Retur / refund**, dan **Klaim garansi**. Semuanya tercatat sebagai baris di nota dan laporan, dan ikut mengurangi omzet, laba, komisi, serta pajak.
+
+**Tab Kas:** tutup kas harian (cash, TF, pengeluaran, kas awal, uang fisik, selisih) dengan cetak dan kirim ringkasan ke WA.
+
+**Unit:** tile dan filter *Menginap lama* (batas hari diatur di Atur, bawaan 30).
+
+**Tim → Akun Karyawan:** pemilik membuat akun karyawan sendiri (maks. 5), kirim undangan WA, reset perangkat, hapus. Karyawan langsung aktif tanpa key admin dan ikut berhenti bila langganan pemilik habis.
+
+**Panel admin:** daftar *Langganan segera habis* (WA perpanjang, +30 hari) dan kartu *Backup Google Drive*.
+
+**Memasang backup harian:** buka Apps Script, pilih fungsi `pasangBackupHarian`, klik Jalankan sekali, lalu Izinkan akses Drive. Atau pakai tombol di panel admin setelah izin itu diberikan. Salinan masuk ke folder KASIR BACKUP di Drive Anda.
+
+## 19. Absen mandiri karyawan dan Dashboard staf (v2.4)
+
+**Pemilik, sekali setup (menu Atur):**
+1. Kartu **Absensi & lokasi toko**: berdiri di dalam toko, tekan **📍 Pakai lokasi saya sekarang**, atur **Radius** (bawaan 100 m), **Jam masuk**, **Toleransi telat**, dan **Jam pulang**, lalu **Simpan pengaturan**.
+2. Pastikan karyawan sudah punya akun (Tim → Akun Karyawan). Di kartu **Karyawan & gaji**, pilih **Akun login absen** untuk tiap karyawan. Jika nama akun sama dengan nama karyawan, tertaut otomatis.
+3. Opsi **Wajib absen di lokasi toko** bisa dimatikan bila tidak diperlukan.
+
+**Karyawan:**
+- Buka tab **Dashboard** (halaman pertama saat login). Izinkan lokasi di browser.
+- Tekan **Absen Masuk** dan **Absen Pulang**. Tombol hanya berhasil bila HP berada dalam radius toko dan akurasi GPS cukup (maks. 120 m). Masuk lewat jam + toleransi tercatat TELAT; pulang sebelum jam pulang diberi catatan.
+- Dashboard menampilkan hanya data miliknya: hak gaji bulan ini (komisi, pokok, tunjangan, bonus margin, uang absensi, potongan kasbon, perkiraan diterima), riwayat absensi (jam masuk/pulang/jarak), dan daftar komisi pekerjaan.
+- Karyawan tidak bisa melihat gaji, kasbon, atau absensi karyawan lain, dan tidak bisa mengubah absen lewat jalur lain.
+
+**Pemilik memantau:** Tim → Absensi & Bonus Rajin menampilkan jam masuk, pulang, dan jarak tiap karyawan. Pemilik tetap bisa mengoreksi status manual; data jam dan jarak tidak hilang.
+
+**Batasan jujur:** GPS HP bisa dipalsukan dengan aplikasi lokasi palsu. Karena itu jarak, koordinat, dan akurasi dicatat di sheet absensi sebagai bukti. Tidak ada verifikasi swafoto. Aplikasi lokasi palsu biasanya meninggalkan pola janggal (jarak selalu 0 m, akurasi persis sama).
