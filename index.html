@@ -124,6 +124,7 @@ table.md{margin:.6rem 0}table.md th,table.md td{border:1px solid var(--line);pad
 .late{color:var(--bad);font-weight:700;font-size:.75rem}
 @media print{nav,header,.noprint{display:none!important}main{padding:0}.tw{max-height:none;overflow:visible;border:0}}
 </style>
+<link rel="stylesheet" href="mobile.css">
 <script>
 const TH_DEF={mode:'auto',accent:'teal',size:16,dens:'comfy',nav:'auto',width:'std',hc:0,k2:1};
 const PAL={light:{bg:'#eef2f1',card:'#ffffff',ink:'#0b1715',mut:'#43534f',line:'#c5d3d0',bad:'#b91c1c',warn:'#a16207',ok:'#15803d',onpri:'#ffffff'},
@@ -753,7 +754,7 @@ V.unit={render(){
   else if(a==='link'){const l=lacakLink(S.data.notas[id]);if(!l)return toast('Link lacak butuh URL server Apps Script');navigator.clipboard?.writeText(l).then(()=>toast('Link lacak disalin'),()=>prompt('Salin:',l))}}};
  m.onchange=e=>{const id=e.target.dataset.st;if(id)setStatus(id,e.target.value)};V.unit.list()},
  list(){const l=$('#uL');if(!l)return;$$('.chips [data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===unitF));$('#uBulk').classList.toggle('hide',unitF!=='siap'||!unitRows().length);uSum();
-  const rows=unitRows();l.innerHTML=rows.length?`<div class="tw" style="max-height:none"><table class="tl"><tbody>`+rows.map(n=>{const age=ageDays(n.tgl),fin=n.st==='Diambil',wa=waCust(n);
+  const rows=unitRows();l.innerHTML=rows.length?`<div class="tw" style="max-height:none"><table class="tl ulist"><tbody>`+rows.map(n=>{const age=ageDays(n.tgl),fin=n.st==='Diambil',wa=waCust(n);
    return`<tr><td><b>${esc(devOf(n)||'(tanpa tipe)')}</b> <span class="mut">${esc(n.no)}</span><br><small class="mut">${esc(n.nama||'-')}${n.hp?' • '+esc(n.hp):''} • ${fmtTgl(n.tgl)}</small>${!fin?`<br><span class="${age>7?'late':'mut'}">di toko ${age} hari${age>LAMA()?` • ⚠ menginap lama, hubungi pelanggan`:age>7?' • menggantung':''}</span>`:''}${n.rw?'<br><span class="late">rework</span>':''}</td>
    <td><select data-st="${n.id}" style="width:auto">${stOpt(n.st)}</select></td>
    <td class="n" style="white-space:nowrap">${wa?`<a href="${wa}" target="_blank" rel="noopener"><button class="sm">WA</button></a> `:''}<button class="sm" data-a="link" data-id="${n.id}">Link</button> <button class="sm" data-a="print" data-id="${n.id}">Cetak</button> <button class="sm" data-a="edit" data-id="${n.id}">Edit</button></td></tr>`}).join('')+`</tbody></table></div>`:'<p class="mut">Tidak ada unit.</p>'}};
@@ -966,5 +967,7 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
  if(s&&s.exp>Date.now()&&s.member){S.sess=s;enterApp()}else showLogin(s?'Sesi berakhir. Silakan login lagi.':'');
 })();
 </script>
+<script src="mobile.js"></script>
+<script src="nota.js"></script>
 </body>
 </html>

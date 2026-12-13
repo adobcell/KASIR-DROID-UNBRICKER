@@ -161,3 +161,9 @@ Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaa
 **Pemilik memantau:** Tim → Absensi & Bonus Rajin menampilkan jam masuk, pulang, dan jarak tiap karyawan. Pemilik tetap bisa mengoreksi status manual; data jam dan jarak tidak hilang.
 
 **Batasan jujur:** GPS HP bisa dipalsukan dengan aplikasi lokasi palsu. Karena itu jarak, koordinat, dan akurasi dicatat di sheet absensi sebagai bukti. Tidak ada verifikasi swafoto. Aplikasi lokasi palsu biasanya meninggalkan pola janggal (jarak selalu 0 m, akurasi persis sama).
+
+
+## Pembaruan nota & pesan WA
+- Nomor WA disamarkan (0812****890) di nota cetak dan isi pesan.
+- Kolom DP dan Kelengkapan unit di Nota Baru (bagian Pembayaran). DP hanya tampil di nota/pesan, tidak mengubah perhitungan kas/laporan.
+- WAJIB: tempel Code.gs terbaru lalu Deploy > Manage deployments > Edit > New version, agar DP dan kelengkapan tersimpan.
