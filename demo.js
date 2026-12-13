@@ -35,6 +35,8 @@ function run(r){const db=load(),a=r.a,em=String(r.email||'').toLowerCase(),find=
   return done({member:pub(m)})}
  const m=find(em);if(!m||m.status!=='AKTIF'||m.hwid!==r.hwid||(m.expired&&m.expired<day()))no('Sesi berakhir atau akses dicabut admin.','',true);
  const D=db.data[m.toko]||(db.data[m.toko]={nota:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{},cfg:{absenLok:false}});
+ if(a==='foto_simpan'){const id='f'+Date.now();localStorage.setItem(id,r.data);return{ok:true,id}}
+ if(a==='foto_ambil')return{ok:true,data:localStorage.getItem(r.id)};
  if(a==='push'){r.ops.forEach(o=>{if(o.t==='cfg')D.cfg=o.v;else if(o.op==='del')delete D[o.t][o.id];else D[o.t][o.id]={...o.v,id:o.id}});return done()}
  if(a==='pull'){const V=k=>Object.values(D[k]),own=m.role==='OWNER',mine=k=>V(k).filter(x=>own||x.n===m.nama);return done({member:{...pub(m),key:'',tek:m.nama},servis:V('nota'),keluar:V('keluar'),stok:V('stok'),absen:mine('absen'),kasbon:mine('kasbon'),hutang:V('hutang'),cfg:D.cfg,ssUrl:''})}
  if(a==='gantipass'){if(r.lama!==m.pass)no('Password lama salah.');m.pass=r.baru;return done()}

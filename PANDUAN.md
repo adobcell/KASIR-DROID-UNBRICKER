@@ -167,3 +167,10 @@ Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaa
 - Nomor WA disamarkan (0812****890) di nota cetak dan isi pesan.
 - Kolom DP dan Kelengkapan unit di Nota Baru (bagian Pembayaran). DP hanya tampil di nota/pesan, tidak mengubah perhitungan kas/laporan.
 - WAJIB: tempel Code.gs terbaru lalu Deploy > Manage deployments > Edit > New version, agar DP dan kelengkapan tersimpan.
+
+
+## Pembaruan rev4
+- DP masuk Kas pada tanggal nota; sisa masuk saat status Diambil (pilih CASH/TF). Laporan tetap mencatat omzet di tanggal nota.
+- Tombol Label dan Foto pada daftar nota/unit, estimasi selesai, ketentuan 30 hari di nota dan pesan WA.
+- Slip gaji bertanda tangan dan Cetak serah terima.
+- WAJIB: tempel Code.gs baru, pilih fungsi izinFoto lalu Run (izinkan Drive), kemudian Deploy > Manage deployments > Edit > New version.
