@@ -174,3 +174,26 @@ Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaa
 - Tombol Label dan Foto pada daftar nota/unit, estimasi selesai, ketentuan 30 hari di nota dan pesan WA.
 - Slip gaji bertanda tangan dan Cetak serah terima.
 - WAJIB: tempel Code.gs baru, pilih fungsi izinFoto lalu Run (izinkan Drive), kemudian Deploy > Manage deployments > Edit > New version.
+
+## Pembaruan rev5: hak akses
+| Peran | Menu | Batasan |
+|---|---|---|
+| OWNER | semua | - |
+| KASIR | Dashboard, Kasir, Unit, Keluar, Kas, Utang, Stok, Tim, Akun | tidak bisa hapus/batalkan, turunkan biaya/DP, ubah nota yang sudah diambil, ubah data lama |
+| TEKNISI | Dashboard, Unit, Tim, Akun | hanya unit miliknya, ubah status sampai Selesai, nomor WA pelanggan disembunyikan |
+
+Aturan diperiksa di server dan dicatat di sheet LOG (Atur > Riwayat aktivitas staf). WAJIB: tempel Code.gs baru lalu Deploy versi baru.
+
+
+## rev6
+- Kasir tidak bisa mengubah cara bayar nota lama.
+- DP pada nota batal tetap tercatat di Kas; bila dikembalikan, catat sebagai Keluar.
+- Nota kasir bertanggal lama (mis. offline) tetap disimpan dan ditandai CEK di LOG.
+
+
+## rev7
+- Kas: hasil tutup kas staf terkirim ke server; owner lihat lewat "Tutup kas semua staf".
+- Kasir: tombol Ajukan (diskon/batal). Owner: tombol lonceng untuk setuju/tolak.
+- Tombol Klaim pada nota diambil yang masih bergaransi, Unit menginap (menu Unit), riwayat pelanggan saat isi No WA, peringatan stok menipis.
+- Backup harian: panel admin > Aktifkan backup harian.
+- WAJIB: tempel Code.gs baru lalu Deploy versi baru.

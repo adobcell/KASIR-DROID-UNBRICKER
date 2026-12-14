@@ -265,7 +265,7 @@ async function call(body){return api({...body,email:S.sess.member.email,hwid:HWI
 async function sync(){
  if(syncing||!S.sess)return;syncing=true;setPill('sy');
  try{
-  while(S.q.length){const ops=S.q.slice(0,100);await call({a:'push',ops});S.q=S.q.slice(ops.length)}
+  while(S.q.length){const ops=S.q.slice(0,100);await call({a:'push',ops});S.q=S.q.filter(o=>!ops.includes(o))}
   const r=await call({a:'pull'});S.last=Date.now();S.sess.member=r.member;applyServer(r);persist();setPill('ok');onData();
  }catch(e){
   if(e.auth){toast(e.message);logout(e.message);}else setPill('off',e.message);
@@ -326,7 +326,7 @@ $('#fReg').onsubmit=async e=>{e.preventDefault();const m=$('#rErr');m.style.colo
 
 /* ============ shell ============ */
 const TABS=[['me','🏠','Dashboard',0,1],['kasir','🧾','Kasir'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['kas','🏧','Kas'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
-const tabOk=t=>(!t[3]||isOwner())&&(!t[4]||!isOwner());
+const tabOk=t=>(!t[3]||isOwner())&&(!t[4]||!isOwner())&&(S.sess?.member?.role!=='TEKNISI'||['me','unit','tim','akun'].includes(t[0]));
 function enterApp(){
 S.data={notas:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{},cfg:{}};S.q=[];
  const c=LS.get('kp_data_'+S.sess.member.email,null);if(c){S.data=c.data;S.q=c.q||[];S.last=c.last||0;S.ssUrl=c.ssUrl||'';S.data.absen=S.data.absen||{};S.data.kasbon=S.data.kasbon||{};S.data.hutang=S.data.hutang||{}}
@@ -969,5 +969,7 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 </script>
 <script src="mobile.js"></script>
 <script src="nota.js"></script>
+<script src="peran.js"></script>
+<script src="fitur.js"></script>
 </body>
 </html>
