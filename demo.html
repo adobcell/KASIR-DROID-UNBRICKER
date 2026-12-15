@@ -152,7 +152,7 @@ thApply();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change
   <div class="brand"><img src="icon-192.png" alt="" class="logo" style="background:none;object-fit:cover"><div><div class="b" id="lbName" style="font-size:1.15rem">Droid Unbricker Service</div><div class="mut" style="font-size:.8rem">Masuk atau daftar perangkat</div></div></div>
   <label>HWID perangkat ini</label>
   <div class="hw"><span id="hwid">…</span><button class="sm" id="cpHw" type="button">Salin</button></div>
-  <p class="mut" style="font-size:.78rem;margin:.4rem 0 .9rem">Admin hanya mengunci akun Anda ke HWID ini. Password dibuat dan dipegang sendiri oleh Anda.</p>
+  <p class="mut" style="font-size:.78rem;margin:.4rem 0 .9rem">Password dibuat dan dipegang sendiri oleh Anda.</p>
   <div class="chips" id="lTabs"><button type="button" class="on" data-lt="in">Masuk</button><button type="button" data-lt="reg">Daftar baru</button></div>
   <form id="fLogin" class="grid" autocomplete="on">
    <div><label>Gmail</label><input id="lEmail" type="email" autocomplete="username" placeholder="nama@gmail.com" required></div>
@@ -172,7 +172,7 @@ thApply();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change
   </form>
   <div id="lAct" class="hide lact"></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
-  <div class="row"><span class="mut" style="font-size:.78rem">Lupa password atau ganti perangkat? Hubungi admin.</span><span class="sp"></span><button class="sm hide" id="tgSrv" type="button">⚙ Server</button></div>
+  <div class="row"><span class="sp"></span><button class="sm hide" id="tgSrv" type="button">⚙ Server</button></div>
   <div id="pSrv" class="hide grid" style="margin-top:.8rem">
    <div><label>URL Web App (Apps Script)</label><input id="sUrl" placeholder="https://script.google.com/macros/s/…/exec"></div>
    <button id="sSave" type="button">Simpan & tes koneksi</button><div class="err" id="sMsg"></div>
@@ -285,23 +285,23 @@ $('#sSave').onclick=async()=>{const u=$('#sUrl').value.trim();LS.set('kp_url',u)
  try{const r=await api({a:'ping'});$('#sMsg').style.color='var(--ok)';$('#sMsg').textContent='Terhubung ✓ (v'+r.v+')'}catch(e){$('#sMsg').style.color='var(--bad)';$('#sMsg').textContent=e.message}};
 const adminWa=()=>{let d=String(CONF.ADMIN_WA||'').replace(/\D/g,'');if(d.startsWith('0'))d='62'+d.slice(1);return d};
 function adminLink(){const em=($('#lEmail').value||$('#rEmail').value).trim(),wa=($('#lWa').value||$('#rWa').value).trim(),nm=($('#rNama').value||'').trim(),d=adminWa();if(!d)return '';
- return `https://wa.me/${d}?text=`+encodeURIComponent(`Halo admin, perangkat saya belum terdaftar di aplikasi Kasir ${cfg().toko}.\nMohon didaftarkan dan dikirimi key aktivasi.\n\nGmail: ${em}\nNo WA: ${wa}\nHWID: ${HWID}${nm?`\nNama: ${nm}`:''}`)}
+ return `https://wa.me/${d}?text=`+encodeURIComponent(`Halo, perangkat saya belum terdaftar di aplikasi Kasir ${cfg().toko}.\nMohon didaftarkan dan dikirimi key aktivasi.\n\nGmail: ${em}\nNo WA: ${wa}\nHWID: ${HWID}${nm?`\nNama: ${nm}`:''}`)}
 function loginTab(t){$('#fLogin').classList.toggle('hide',t!=='in');$('#fReg').classList.toggle('hide',t!=='reg');$$('#lTabs [data-lt]').forEach(b=>b.classList.toggle('on',b.dataset.lt===t));$('#lAct').classList.add('hide');
  if(t==='reg'){if(!$('#rEmail').value)$('#rEmail').value=$('#lEmail').value;if(!$('#rWa').value)$('#rWa').value=$('#lWa').value}}
 $('#lTabs').onclick=e=>{const b=e.target.closest('[data-lt]');if(b)loginTab(b.dataset.lt)};
 function lAct(html){const a=$('#lAct');a.innerHTML=html;a.classList.toggle('hide',!html)}
-const waBtn=t=>{const u=adminLink();return u?`<a href="${u}" target="_blank" rel="noopener"><button type="button" class="pri" style="width:100%">${t||'Hubungi admin via WhatsApp'}</button></a>`:'<p class="mut">Nomor WA admin belum diisi di config.js.</p>'};
+const waBtn=t=>{const u=adminLink();return u?`<a href="${u}" target="_blank" rel="noopener"><button type="button" class="pri" style="width:100%">${t||'Hubungi kami via WhatsApp'}</button></a>`:'<p class="mut">Nomor WA kami belum diisi di config.js.</p>'};
 function loginGuide(err){
  const c=err.code;
- if(c==='unreg')lAct(`<p><b>Akun belum terdaftar.</b> Buat akun di tab Daftar baru, atau hubungi admin.</p><button type="button" id="gReg">Buka tab Daftar</button>${waBtn()}`);
+ if(c==='unreg')lAct(`<p><b>Akun belum terdaftar.</b> Buat akun di tab Daftar baru, atau coba tombol Masuk akun toko di panduan demo.</p><button type="button" id="gReg">Buka tab Daftar</button>${waBtn()}`);
  else if(c==='nopass')lAct(`<p><b>Password belum dibuat.</b> Buat password Anda sendiri di tab Daftar baru.</p><button type="button" id="gReg">Buka tab Daftar</button>`);
- else if(c==='pending'||c==='hwid')lAct(`<p><b>${c==='pending'?'Menunggu persetujuan admin.':'Perangkat ini belum terdaftar.'}</b> Kirim HWID Anda ke admin. Admin mengunci HWID lalu mengirim <b>key</b> lewat WhatsApp.</p>${waBtn()}`);
+ else if(c==='pending'||c==='hwid')lAct(`<p><b>${c==='pending'?'Menunggu persetujuan.':'Perangkat ini belum terdaftar.'}</b> Kirim HWID Anda ke kami. Kami mengunci HWID lalu mengirim <b>key</b> lewat WhatsApp.</p>${waBtn()}`);
  else if(c==='needkey'||c==='badkey')keyBox(c==='badkey'?err.message:'');
- else if(c==='tokoexp'||c==='notoko')lAct(`<p><b>${esc(err.message)}</b></p>${waBtn('Hubungi admin')}`);
- else if(c==='expired')lAct(`<p><b>Masa aktif habis.</b> Hubungi admin untuk perpanjang.</p>${waBtn('Hubungi admin untuk perpanjang')}`);
+ else if(c==='tokoexp'||c==='notoko')lAct(`<p><b>${esc(err.message)}</b></p>${waBtn('Hubungi kami')}`);
+ else if(c==='expired')lAct(`<p><b>Masa aktif habis.</b> Hubungi kami untuk perpanjang.</p>${waBtn('Hubungi kami untuk perpanjang')}`);
  else lAct('');
  const g=$('#gReg');if(g)g.onclick=()=>loginTab('reg')}
-function keyBox(msg){lAct(`<p><b>Perangkat disetujui. Masukkan key dari admin.</b></p><input id="kKey" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase;font-family:ui-monospace,monospace"><div class="err" id="kErr">${esc(msg||'')}</div><button class="pri" type="button" id="kBtn">Aktifkan perangkat</button>${waBtn('Belum dapat key? Hubungi admin')}`);
+function keyBox(msg){lAct(`<p><b>Perangkat disetujui. Masukkan key.</b></p><input id="kKey" placeholder="XXXX-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase;font-family:ui-monospace,monospace"><div class="err" id="kErr">${esc(msg||'')}</div><button class="pri" type="button" id="kBtn">Aktifkan perangkat</button>${waBtn('Belum dapat key? Hubungi kami')}`);
  $('#kBtn').onclick=async()=>{const b=$('#kBtn');b.disabled=true;$('#kErr').textContent='';
   try{const email=$('#lEmail').value.trim(),wa=$('#lWa').value.trim();
    const r=await api({a:'aktivasi',email,wa,hwid:HWID,pass:$('#lPass').value,key:$('#kKey').value,info:devInfo()});
@@ -320,7 +320,7 @@ $('#fReg').onsubmit=async e=>{e.preventDefault();const m=$('#rErr');m.style.colo
  const b=$('#rBtn');b.disabled=true;b.textContent='Mengirim…';
  try{const r=await api({a:'daftar',email,wa,nama,hwid:HWID,pass:p1,info:devInfo()});
   $('#lEmail').value=email;$('#lWa').value=wa;$('#lPass').value=p1;LS.set('kp_login',{email,wa});
-  lAct(`<p><b>${esc(r.msg)}</b></p><p>Langkah berikutnya: kirim HWID, Gmail, dan No WA Anda ke admin lewat tombol di bawah. Admin akan membalas dengan <b>key</b>. Password Anda tidak ikut dikirim.</p>${waBtn()}<button type="button" id="gIn">Saya sudah dapat key dari admin</button>`);
+  lAct(`<p><b>${esc(r.msg)}</b></p><p>Langkah berikutnya: kirim HWID, Gmail, dan No WA Anda ke kami lewat tombol di bawah. Kami akan membalas dengan <b>key</b>. Password Anda tidak ikut dikirim.</p>${waBtn()}<button type="button" id="gIn">Saya sudah dapat key</button>`);
   $('#gIn').onclick=()=>{loginTab('in');$('#lPass').value=p1;keyBox('')};
  }catch(err){m.style.color='var(--bad)';m.textContent=err.message}finally{b.disabled=false;b.textContent='Daftar & minta aktivasi'}};
 
@@ -422,7 +422,7 @@ function delNota(id){const n=S.data.notas[id];if(!n||!confirm(`Hapus nota ${n.no
 function pickStok(){
  const render=(k,q)=>{const l=Object.values(S.data.stok).filter(s=>(!k||s.k===k)&&(!q||s.n.toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>a.n.localeCompare(b.n)).slice(0,60);
   return l.length?l.map(s=>`<tr data-id="${s.id}" style="cursor:pointer"><td>${esc(s.n)}<br><small class="mut">${s.k} • stok ${s.q}</small></td><td class="n">${rp(s.m)}<br><small class="mut">jual ${rp(s.j)}</small></td></tr>`).join(''):'<tr><td class="mut">Tidak ada. Isi data di menu Stok.</td></tr>'};
- dialog(`<h3>Ambil dari stok</h3><div class="row" style="margin-bottom:.6rem"><select id="pkK" style="width:auto"><option value="">Semua</option><option>LCD</option><option>BATRE</option><option>ACC</option></select><input id="pkQ" placeholder="Cari…" style="flex:1"></div>
+ dialog(`<h3>Ambil dari stok</h3><div class="row" style="margin-bottom:.6rem"><select id="pkK" style="width:auto"><option value="">Semua</option>${katList().map(k=>`<option>${esc(k)}</option>`).join('')}</select><input id="pkQ" placeholder="Cari…" style="flex:1"></div>
   <table class="tl"><tbody id="pkL">${render('','')}</tbody></table><div class="row" style="margin-top:.7rem"><span class="sp"></span><button onclick="dlg.close()">Tutup</button></div>`,d=>{
   const re=()=>$('#pkL',d).innerHTML=render($('#pkK',d).value,$('#pkQ',d).value);$('#pkK',d).onchange=re;$('#pkQ',d).oninput=re;
   $('#pkL',d).onclick=e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;const s=S.data.stok[tr.dataset.id],c=cfg(),it=form.items.length===1&&!form.items[0].svc&&!form.items[0].biaya?form.items[0]:null;
@@ -615,22 +615,22 @@ V.kas={render(){kasD=kasD||todayStr();
 let stK='LCD',stQ='';
 V.stok={render(){
  $('#main').innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Stok & Harga</h2><span class="sp"></span><button data-act="seed" class="sm hide" id="bSeed">Muat stok awal dari Excel</button><label class="sm" style="margin:0;cursor:pointer;border:1px solid var(--line);border-radius:9px;padding:.25rem .55rem;color:var(--ink)">Impor JSON<input type="file" id="stFile" accept=".json" class="hide"></label><button class="pri sm" data-act="add">＋ Barang</button></div>
- <div class="chips" style="margin-top:.8rem">${['LCD','BATRE','ACC'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}</div><input id="stQ" placeholder="Cari barang…" style="margin-bottom:.7rem"><div id="stL"></div></div>`;
+ <div class="chips" style="margin-top:.8rem">${['SEMUA',...katList()].map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join('')}${isOwner()?'<button data-act="kat">+ Kategori</button>':''}</div><input id="stQ" placeholder="Cari barang…" style="margin-bottom:.7rem"><div id="stL"></div></div>`;
  const m=$('#main');$('#stQ').oninput=e=>{stQ=e.target.value;V.stok.list()};$('#stQ').value=stQ;
  fetch('stok_awal.json',{method:'HEAD'}).then(r=>{if(r.ok&&!Object.keys(S.data.stok).length)$('#bSeed')?.classList.remove('hide')}).catch(()=>{});
  $('#stFile').onchange=async e=>{try{importStok(JSON.parse(await e.target.files[0].text()))}catch{toast('File JSON tidak valid')}e.target.value=''};
- m.onclick=e=>{const b=e.target.closest('[data-k],[data-act],[data-edit]');if(!b)return;if(b.dataset.k){stK=b.dataset.k;V.stok.list()}else if(b.dataset.act==='add')editStok();else if(b.dataset.edit)editStok(b.dataset.edit);
+ m.onclick=e=>{const b=e.target.closest('[data-k],[data-act],[data-edit]');if(!b)return;if(b.dataset.k){stK=b.dataset.k;V.stok.list()}else if(b.dataset.act==='add')editStok();else if(b.dataset.act==='kat')addKat();else if(b.dataset.edit)editStok(b.dataset.edit);
   else if(b.dataset.act==='seed')fetch('stok_awal.json').then(r=>r.json()).then(importStok).catch(()=>toast('stok_awal.json tidak ditemukan'))};V.stok.list()},
  list(){const l=$('#stL');if(!l)return;$$('.chips [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===stK));
-  const a=Object.values(S.data.stok).filter(s=>s.k===stK&&(!stQ||s.n.toLowerCase().includes(stQ.toLowerCase()))).sort((x,y)=>x.n.localeCompare(y.n)),val=a.reduce((s,x)=>s+x.q*x.m,0);
+  const a=Object.values(S.data.stok).filter(s=>(stK==='SEMUA'||s.k===stK)&&(!stQ||s.n.toLowerCase().includes(stQ.toLowerCase()))).sort((x,y)=>x.n.localeCompare(y.n)),val=a.reduce((s,x)=>s+x.q*x.m,0);
   l.innerHTML=`<p class="mut" style="margin:0 0 .5rem;font-size:.82rem">${a.length} barang • nilai stok ${rp(val)}</p><div class="tw" style="max-height:60vh"><table class="tl"><thead><tr><th>Nama</th><th class="n">Pcs</th><th class="n">Modal</th><th class="n">Jual</th><th class="n">Umum</th><th></th></tr></thead><tbody>${a.map(s=>`<tr><td>${esc(s.n)}</td><td class="n" style="${s.q<=0?'color:var(--bad);font-weight:700':''}">${s.q}</td><td class="n">${rp(s.m)}</td><td class="n">${rp(s.j)}</td><td class="n">${rp(s.u)}</td><td class="n"><button class="sm" data-edit="${s.id}">Edit</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Belum ada barang.</td></tr>'}</tbody></table></div>`}};
 function importStok(arr){if(!Array.isArray(arr)||!arr.length)return toast('Data kosong');if(!confirm(`Impor ${arr.length} barang ke stok?`))return;
  arr.forEach(x=>{const id=uid('s');const v={id,k:x.k||'ACC',n:x.n,q:+x.q||0,m:+x.m||0,j:+x.j||0,u:+x.u||0};S.data.stok[id]=v;enqueue({t:'stok',op:'put',id,v})});V.stok.render();toast(arr.length+' barang diimpor')}
 function editStok(id){const s=id?S.data.stok[id]:{k:stK,n:'',q:0,m:0,j:0,u:0};
- dialog(`<h3>${id?'Edit':'Tambah'} barang</h3><div class="grid"><div><label>Kategori</label><select id="eK">${['LCD','BATRE','ACC'].map(k=>`<option ${s.k===k?'selected':''}>${k}</option>`).join('')}</select></div><div><label>Nama</label><input id="eN" value="${esc(s.n)}"></div>
+ dialog(`<h3>${id?'Edit':'Tambah'} barang</h3><div class="grid"><div><label>Kategori</label><input id="eK" list="eKl" maxlength="24" value="${esc(s.k||(stK==='SEMUA'?'LCD':stK))}"><datalist id="eKl">${katList().map(k=>`<option value="${esc(k)}">`).join('')}</datalist></div><div><label>Nama</label><input id="eN" value="${esc(s.n)}"></div>
  <div class="grid g4"><div><label>Pcs</label><input id="eQ" type="number" value="${s.q}"></div><div><label>Modal</label>${rpIn('id="eM"',s.m)}</div><div><label>Harga jual</label>${rpIn('id="eJ"',s.j)}</div><div><label>Harga umum</label>${rpIn('id="eU"',s.u)}</div></div></div>
  <div class="row" style="margin-top:.8rem">${id?'<button class="bad" id="eD">Hapus</button>':''}<span class="sp"></span><button onclick="dlg.close()">Batal</button><button class="pri" id="eS">Simpan</button></div>`,d=>{
-  $('#eS',d).onclick=()=>{const n=$('#eN',d).value.trim();if(!n)return toast('Nama wajib');const i=id||uid('s'),v={id:i,k:$('#eK',d).value,n,q:+$('#eQ',d).value||0,m:rpNum($('#eM',d).value),j:rpNum($('#eJ',d).value),u:rpNum($('#eU',d).value)};
+  $('#eS',d).onclick=()=>{const n=$('#eN',d).value.trim();if(!n)return toast('Nama wajib');const i=id||uid('s'),v={id:i,k:($('#eK',d).value.trim().toUpperCase().slice(0,24)||'ACC'),n,q:+$('#eQ',d).value||0,m:rpNum($('#eM',d).value),j:rpNum($('#eJ',d).value),u:rpNum($('#eU',d).value)};
    S.data.stok[i]=v;enqueue({t:'stok',op:'put',id:i,v});stK=v.k;d.close();V.stok.list()};
   if(id)$('#eD',d).onclick=()=>{if(confirm('Hapus barang ini?')){delete S.data.stok[id];enqueue({t:'stok',op:'del',id});d.close();V.stok.list()}}})}
 
@@ -724,6 +724,9 @@ V.akun={render(){const m=S.sess.member;let sisa='tanpa batas';if(m.expired){cons
  $('#main').onclick=e=>{const a=e.target.dataset.a;if(a==='tema')openTheme();else if(a==='pw')ganti();else if(a==='sync')sync();else if(a==='out'&&confirm('Keluar dari aplikasi?'))logout()}}};
 
 /* ============ status unit, lacak, WA ============ */
+function katList(){const b=['LCD','BATRE','ACC','SPAREPART'],u=Object.values(S.data.stok||{}).map(s=>s.k);return[...new Set([...b,...(cfg().kategori||[]),...u].map(x=>String(x||'').toUpperCase().trim()).filter(Boolean))]}
+function addKat(){const own=(cfg().kategori||[]),pakai=new Set(Object.values(S.data.stok).map(s=>s.k));dialog(`<h3>Kategori stok</h3><div class="row"><input id="kN" maxlength="24" placeholder="mis. SPAREPART, IC, CASING" style="flex:1"><button class="pri" id="kA">Tambah</button></div><div id="kL" style="margin-top:.7rem">${own.map(k=>`<div class="row"><b>${esc(k)}</b><span class="sp"></span>${pakai.has(k)?'<small class="mut">dipakai barang</small>':`<button class="sm" data-d="${esc(k)}">Hapus</button>`}</div>`).join('')||'<small class="mut">Belum ada kategori tambahan.</small>'}</div>`,d=>{const simpan=l=>{S.data.cfg={...cfg(),kategori:l};enqueue({t:'cfg',v:S.data.cfg})};
+$('#kA',d).onclick=()=>{const k=$('#kN',d).value.trim().toUpperCase().slice(0,24);if(!k)return;if(!katList().includes(k))simpan([...own,k]);stK=k;d.close();V.stok.render()};d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{simpan(own.filter(x=>x!==b.dataset.d));d.close();if(stK===b.dataset.d)stK='SEMUA';V.stok.render()})})}
 const STATUSES=['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Diambil','Dibatalkan'];
 const STLBL={Diterima:'1. Dicek teknisi','Menunggu konfirmasi':'2. Menunggu konfirmasi pelanggan',Dikerjakan:'3. Proses dikerjakan',Selesai:'4. Selesai (unit masih di toko)',Diambil:'5. Diambil / serah terima',Dibatalkan:'Batal (unit masih di toko)'};
 const stLbl=x=>STLBL[x||'Diterima']||x;
@@ -826,7 +829,7 @@ V.tim={render(){const own=isOwner();if(!own)timSub='tertib';
   $$('.chips [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===timSub));({tertib:tertibV,gaji:gajiV,absen:absenV,kasbon:kasbonV,akun:akunV})[timSub]()},
  list(){if(timSub==='absen')rekapV();else if(timSub==='kasbon')kasbonList();else if(timSub==='gaji')gajiV()}};
 async function akunV(){const B=$('#tmB');
- B.innerHTML=`<div class="card"><h3>Buat akun karyawan</h3><p class="mut" style="font-size:.85rem;margin:0 0 .7rem">Karyawan memakai data toko Anda dan langsung aktif tanpa key dari admin. Aplikasi terkunci di HP karyawan saat ia mendaftar pertama kali. Kirim undangan, lalu minta ia membuka link aplikasi, pilih <b>Daftar baru</b>, dan memakai Gmail serta nomor WA yang sama dengan di bawah ini.</p>
+ B.innerHTML=`<div class="card"><h3>Buat akun karyawan</h3><p class="mut" style="font-size:.85rem;margin:0 0 .7rem">Karyawan memakai data toko Anda dan langsung aktif tanpa key. Aplikasi terkunci di HP karyawan saat ia mendaftar pertama kali. Kirim undangan, lalu minta ia membuka link aplikasi, pilih <b>Daftar baru</b>, dan memakai Gmail serta nomor WA yang sama dengan di bawah ini.</p>
  <div class="grid g3"><div><label>Nama karyawan</label><input id="sN"></div><div><label>Gmail aktif</label><input id="sE" type="email" autocomplete="off"></div><div><label>No WA</label><input id="sW" type="tel" inputmode="tel"></div></div>
  <div class="row" style="margin-top:.7rem"><button class="pri" id="sAdd">＋ Buat akun</button></div><div class="err" id="sErr"></div></div><div class="card" id="sL"><p class="mut">Memuat…</p></div>`;
  const appUrl=location.origin+location.pathname.replace(/[^/]*$/,'');
@@ -971,5 +974,6 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 <script src="nota.js"></script>
 <script src="peran.js"></script>
 <script src="fitur.js"></script>
+<script src="ttd.js"></script>
 </body>
 </html>

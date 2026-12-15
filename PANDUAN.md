@@ -197,3 +197,9 @@ Aturan diperiksa di server dan dicatat di sheet LOG (Atur > Riwayat aktivitas st
 - Tombol Klaim pada nota diambil yang masih bergaransi, Unit menginap (menu Unit), riwayat pelanggan saat isi No WA, peringatan stok menipis.
 - Backup harian: panel admin > Aktifkan backup harian.
 - WAJIB: tempel Code.gs baru lalu Deploy versi baru.
+
+
+## rev8: tanda tangan
+- Pelanggan: coret di kolom pada form nota (digital), atau kosongkan untuk tanda tangan manual di kertas.
+- Petugas: menu Akun > Tanda tangan saya, centang cetak otomatis.
+- WAJIB tempel Code.gs baru dan Deploy versi baru.
