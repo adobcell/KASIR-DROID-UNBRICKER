@@ -53,13 +53,13 @@ var MSG={'Diterima':'Unit Anda sudah kami terima dan menunggu pemeriksaan teknis
  'Menunggu konfirmasi':'Kami menunggu persetujuan Anda atas rincian biaya perbaikan. Mohon hubungi kami lewat WhatsApp agar pengerjaan bisa dilanjutkan.',
  'Selesai':'Kabar baik! Unit Anda sudah selesai dikerjakan dan siap diambil. Mohon membawa nota saat pengambilan.',
  'Diambil':'Unit sudah diserahkan kepada Anda. Terima kasih atas kepercayaan Anda.',
- 'Dibatalkan':'Pengerjaan unit ini telah dibatalkan. Silakan hubungi kami bila ada yang ingin ditanyakan.'};
+ 'Dibatalkan':'Pengerjaan unit ini telah dibatalkan. Silakan hubungi kami bila ada yang ingin ditanyakan.','Batal Dikembalikan':'Pengerjaan dibatalkan dan unit sudah dikembalikan kepada Anda. Terima kasih.'};
 function view(d){
  var st=d.status,order=['Diterima','Dikerjakan','Selesai','Diambil'],idx=order.indexOf(st==='Menunggu konfirmasi'?'Dikerjakan':st);
- var cls=st==='Dibatalkan'?'bad':(st==='Menunggu konfirmasi'?'warn':'');
+ var cls=(st==='Dibatalkan'||st==='Batal Dikembalikan')?'bad':(st==='Menunggu konfirmasi'?'warn':'');
  var dates={'Diterima':d.date,'Selesai':d.doneDate,'Diambil':d.pickDate};
  var lis=order.map(function(s,i){
-  var done=idx>i||(st==='Diambil'&&i<=3),cur=!done&&idx===i&&st!=='Dibatalkan';
+  var done=idx>i||(st==='Diambil'&&i<=3),cur=!done&&idx===i&&st!=='Dibatalkan'&&st!=='Batal Dikembalikan';
   var label=s==='Dikerjakan'&&st==='Menunggu konfirmasi'?'Menunggu persetujuan Anda':({Diterima:'Unit diterima',Dikerjakan:'Sedang dikerjakan',Selesai:'Selesai, siap diambil',Diambil:'Sudah diambil'})[s];
   return'<li class="'+(done?'done':'')+(cur?' cur':'')+'"><span class="dot">'+(done?'✓':(i+1))+'</span><span><b>'+esc(label)+'</b>'+(dates[s]?'<span class="muted small">'+esc(fdate(dates[s]))+'</span>':'')+'</span></li>';}).join('');
  var w='';
@@ -68,8 +68,8 @@ function view(d){
  var h='<div><h1>'+esc(d.shop||'Status Unit Servis')+'</h1><div class="muted small">'+esc(d.addr||'')+'</div></div>'+
  '<div class="card"><span class="muted small">Unit Anda</span><div class="dev">'+esc(d.device||'-')+'</div><span class="muted small">No. nota '+esc(d.no)+'</span>'+
  '<span class="badge '+cls+'">'+esc(st==='Diambil'?'Sudah diambil':st==='Diterima'?'Diterima':st)+'</span><div>'+esc(MSG[st]||'')+'</div>'+w+'</div>';
- if(st!=='Dibatalkan')h+='<div class="card"><h2>Perjalanan unit</h2><ol class="steps">'+lis+'</ol></div>';
- if(d.qris&&/^data:image\/png;base64,/.test(d.qris))h+='<div class="card" style="text-align:center"><h2>Pembayaran</h2><img src="'+d.qris+'" alt="QR pembayaran" style="width:240px;max-width:100%;image-rendering:pixelated"><div class="muted small">Scan QR, nominal sesuai nota Anda.'+(d.payinfo?'<br>'+esc(d.payinfo):'')+'</div></div>';
+ if(st!=='Dibatalkan'&&st!=='Batal Dikembalikan')h+='<div class="card"><h2>Perjalanan unit</h2><ol class="steps">'+lis+'</ol></div>';
+ if(d.qris&&/^data:image\/(png|jpeg);base64,/.test(d.qris))h+='<div class="card" style="text-align:center"><h2>Pembayaran</h2><img src="'+d.qris+'" alt="QR pembayaran" style="width:100%;max-width:340px;border-radius:12px"><div class="muted small">Scan QR, nominal sesuai nota Anda.'+(d.payinfo?'<br>'+esc(d.payinfo):'')+'</div></div>';
  if(wa)h+='<a class="btn" href="https://wa.me/'+wa+'?text='+txt+'" target="_blank" rel="noopener">Hubungi kami lewat WhatsApp</a>';
  h+='<div class="foot muted small">Halaman ini hanya menampilkan status pengerjaan dan QR pembayaran, tanpa harga dan data pribadi.<br>Diperbarui otomatis. <button class="btn sec" id="rf" style="padding:.35rem .8rem;margin-top:8px">Muat ulang</button></div>';
  app.innerHTML=h;var b=document.getElementById('rf');if(b)b.onclick=load;}

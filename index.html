@@ -561,18 +561,18 @@ V.laporan={render(){
   if(r.kind==='n'){const it=r.it,x=calcItem(it,true);c3=it.tipe;c4=r.n.nama;c5=it.svc;f=it.biaya?rp(it.biaya):'';g=x.m?rp(x.m):'';h=x.p?rp(x.p):'';lb=it.biaya!=null?rp(x.laba):'';j=it.tek;k=rp(x.kom);l=rp(x.clean);n=r.i===0?r.n.ket:'';o=r.i===0?r.n.metode:'';
    if(r.i===0)act=`<button class="sm" data-act="edit" data-id="${r.id}">Edit</button> <button class="sm bad" data-act="del" data-id="${r.id}">×</button>`}
   else{c5='PENGELUARAN';m=rp(r.k.nom);n=r.k.ket;o=r.k.metode;lb=rp(0);k=rp(0);l=rp(0);act=`<button class="sm bad" data-act="delK" data-id="${r.id}">×</button>`}
-  return `<tr><td>${r.no}</td><td>${r.tgl?fmtTgl(r.tgl):''}</td><td>${esc(c3||'')}</td><td>${esc(c4||'')}</td><td>${esc(c5||'')}</td><td>${f}</td><td>${g}</td><td>${h}</td><td>${lb}</td><td>${esc(j)}</td><td>${k}</td><td>${l}</td><td>${m}</td><td>${esc(n)}</td><td>${esc(o)}</td><td class="act noprint">${act}</td></tr>`}).join('');
+  return `<tr><td style="font-size:.78em;white-space:nowrap">${r.kind==='n'&&r.i===0?esc(r.n.no||''):''}</td><td>${r.tgl?fmtTgl(r.tgl):''}</td><td>${esc(c3||'')}</td><td>${esc(c4||'')}</td><td>${esc(c5||'')}</td><td>${f}</td><td>${g}</td><td>${h}</td><td>${lb}</td><td>${esc(j)}</td><td>${k}</td><td>${l}</td><td>${m}</td><td>${esc(n)}</td><td>${esc(o)}</td><td>${r.kind==='n'&&r.i===0?esc(({'Batal Dikembalikan':'Batal & dikembalikan','Menunggu konfirmasi':'Menunggu konfirmasi'})[r.n.st]||r.n.st||'Diterima'):''}</td><td class="act noprint">${act}</td></tr>`}).join('');
  const url=S.ssUrl;
  $('#main').innerHTML=`<div class="row noprint" style="margin-bottom:.8rem"><h2 style="margin:0">Laporan ${ym2name(ym)}</h2><span class="sp"></span>${url?`<a href="${esc(url)}" target="_blank" rel="noopener"><button>Buka Google Sheet</button></a>`:''}<button data-act="csv">Ekspor CSV</button><button data-act="prn">Cetak</button></div>
  <div class="tot"><div style="background:#ffc000;color:#000"><span>TOTAL BIAYA SERVICE</span><span>${rp(t.F)}</span></div><div style="background:#c62828;color:#fff"><span>TOTAL NOTA MERAH</span><span>${rp(t.G)}</span></div><div style="background:#fff;color:#000"><span>TOTAL NOTA CASH</span><span>${rp(t.H)}</span></div>
  <div style="background:#7030a0;color:#fff"><span>TOTAL PENGELUARAN</span><span>${rp(t.M)}</span></div><div style="background:#00b050;color:#000"><span>CLEAN MARGIN</span><span>${rp(t.cm)}</span></div><div style="background:#92d050;color:#000"><span>ZAKAT TOKO (${c.zakat}%)</span><span>${rp(t.zakat)}</span></div></div>
- <div class="tw"><table class="lap"><thead><tr>${['NO','TANGGAL','TIPE HP/MODEL','NAMA/NO USER','SERVICE/KERUSAKAN','BIAYA SERVICE','NOTA MERAH','NOTA PUTIH','LABA TOKO','TEKNISI','PERSENTASE','CLEAN MARGIN','PENGELUARAN','KETERANGAN','CASH/TF'].map(h=>`<th>${h}</th>`).join('')}<th class="noprint" style="background:#fff"></th></tr></thead><tbody>${body||'<tr><td colspan="16" style="background:#fff!important">Belum ada data bulan ini</td></tr>'}</tbody></table></div>
+ <div class="tw"><table class="lap"><thead><tr>${['NO NOTA','TANGGAL','TIPE HP/MODEL','NAMA/NO USER','SERVICE/KERUSAKAN','BIAYA SERVICE','NOTA MERAH','NOTA PUTIH','LABA TOKO','TEKNISI','PERSENTASE','CLEAN MARGIN','PENGELUARAN','KETERANGAN','CASH/TF','STATUS'].map(h=>`<th>${h}</th>`).join('')}<th class="noprint" style="background:#fff"></th></tr></thead><tbody>${body||'<tr><td colspan="17" style="background:#fff!important">Belum ada data bulan ini</td></tr>'}</tbody></table></div>
 ${isOwner()?lapGajiHTML():''}
  <div class="card" style="margin-top:1rem"><h3>Per teknisi</h3><table class="tl"><thead><tr><th>Teknisi</th><th class="n">Unit</th><th class="n">Laba</th><th class="n">Komisi</th></tr></thead><tbody>${Object.entries(t.tek).sort((a,b)=>b[1].laba-a[1].laba).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.u}</td><td class="n">${rp(v.laba)}</td><td class="n">${rp(v.kom)}</td></tr>`).join('')||'<tr><td class="mut" colspan="4">—</td></tr>'}</tbody></table></div>`;
  $('#main').onclick=e=>{if(isOwner()&&payClick(e,payroll(S.ym)))return;const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
   if(a==='edit')editNota(b.dataset.id);else if(a==='del')delNota(b.dataset.id);else if(a==='delK')delKeluar(b.dataset.id);else if(a==='prn')print();
-  else if(a==='csv'){const H=['NO','TANGGAL','TIPE HP/MODEL','NAMA/NO USER','SERVICE/KERUSAKAN','BIAYA SERVICE','NOTA MERAH','NOTA PUTIH','LABA TOKO','TEKNISI','PERSENTASE','CLEAN MARGIN','PENGELUARAN','KETERANGAN','CASH/TF'];
-   const lines=[H].concat($$('.lap tbody tr').map(tr=>[...tr.children].slice(0,15).map(td=>td.textContent)));
+  else if(a==='csv'){const H=['NO NOTA','TANGGAL','TIPE HP/MODEL','NAMA/NO USER','SERVICE/KERUSAKAN','BIAYA SERVICE','NOTA MERAH','NOTA PUTIH','LABA TOKO','TEKNISI','PERSENTASE','CLEAN MARGIN','PENGELUARAN','KETERANGAN','CASH/TF','STATUS'];
+   const lines=[H].concat($$('.lap tbody tr').map(tr=>[...tr.children].slice(0,16).map(td=>td.textContent)));
    const csv=lines.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const a2=document.createElement('a');a2.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a2.download=`LAPORAN ${ym2name(ym)}.csv`;a2.click()}}}};
 
 /* ============ view: PENGELUARAN ============ */
@@ -729,15 +729,15 @@ V.akun={render(){const m=S.sess.member;let sisa='tanpa batas';if(m.expired){cons
 function katList(){const b=['LCD','BATRE','ACC','SPAREPART'],u=Object.values(S.data.stok||{}).map(s=>s.k);return[...new Set([...b,...(cfg().kategori||[]),...u].map(x=>String(x||'').toUpperCase().trim()).filter(Boolean))]}
 function addKat(){const own=(cfg().kategori||[]),pakai=new Set(Object.values(S.data.stok).map(s=>s.k));dialog(`<h3>Kategori stok</h3><div class="row"><input id="kN" maxlength="24" placeholder="mis. SPAREPART, IC, CASING" style="flex:1"><button class="pri" id="kA">Tambah</button></div><div id="kL" style="margin-top:.7rem">${own.map(k=>`<div class="row"><b>${esc(k)}</b><span class="sp"></span>${pakai.has(k)?'<small class="mut">dipakai barang</small>':`<button class="sm" data-d="${esc(k)}">Hapus</button>`}</div>`).join('')||'<small class="mut">Belum ada kategori tambahan.</small>'}</div>`,d=>{const simpan=l=>{S.data.cfg={...cfg(),kategori:l};enqueue({t:'cfg',v:S.data.cfg})};
 $('#kA',d).onclick=()=>{const k=$('#kN',d).value.trim().toUpperCase().slice(0,24);if(!k)return;if(!katList().includes(k))simpan([...own,k]);stK=k;d.close();V.stok.render()};d.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{simpan(own.filter(x=>x!==b.dataset.d));d.close();if(stK===b.dataset.d)stK='SEMUA';V.stok.render()})})}
-const STATUSES=['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Diambil','Dibatalkan'];
-const STLBL={Diterima:'1. Dicek teknisi','Menunggu konfirmasi':'2. Menunggu konfirmasi pelanggan',Dikerjakan:'3. Proses dikerjakan',Selesai:'4. Selesai (unit masih di toko)',Diambil:'5. Diambil / serah terima',Dibatalkan:'Batal (unit masih di toko)'};
+const STATUSES=['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Diambil','Dibatalkan','Batal Dikembalikan'];
+const STLBL={Diterima:'1. Dicek teknisi','Menunggu konfirmasi':'2. Menunggu konfirmasi pelanggan',Dikerjakan:'3. Proses dikerjakan',Selesai:'4. Selesai (unit masih di toko)',Diambil:'5. Diambil / serah terima',Dibatalkan:'6. Batal (unit masih di toko)','Batal Dikembalikan':'7. Batal & unit sudah dikembalikan ke pelanggan'};
 const stLbl=x=>STLBL[x||'Diterima']||x;
 const stOpt=cur=>STATUSES.map(x=>`<option value="${x}" ${x===(cur||'Diterima')?'selected':''}>${STLBL[x]}</option>`).join('');
-const stCls=x=>x==='Diambil'?'d':x==='Selesai'?'':x==='Menunggu konfirmasi'?'w':x==='Dibatalkan'?'x':x==='Diterima'?'g':'w';
+const stCls=x=>x==='Diambil'?'d':x==='Selesai'?'':x==='Menunggu konfirmasi'?'w':(x==='Dibatalkan'||x==='Batal Dikembalikan')?'x':x==='Diterima'?'g':'w';
 const normWa=p=>{let d=String(p||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('0'))d='62'+d.slice(1);else if(d.startsWith('8'))d='62'+d;return d};
 const genCode=()=>{const a=new Uint8Array(10);crypto.getRandomValues(a);return[...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
 const ageDays=t=>Math.max(0,Math.floor((Date.now()-new Date(t+'T00:00:00'))/864e5));
-function stampStatus(n){const t=todayStr();if(n.st==='Selesai'){n.done=n.done||t;n.pick=''}else if(n.st==='Diambil'){n.done=n.done||t;n.pick=n.pick||t}else if(n.st!=='Dibatalkan'){n.done='';n.pick=''}}
+function stampStatus(n){const t=todayStr();if(n.st==='Selesai'){n.done=n.done||t;n.pick=''}else if(n.st==='Diambil'){n.done=n.done||t;n.pick=n.pick||t}else if(n.st==='Batal Dikembalikan'){n.pick=n.pick||t}else if(n.st!=='Dibatalkan'){n.done='';n.pick=''}}
 function setStatus(id,st){const n=S.data.notas[id];if(!n||n.st===st)return;n.st=st;stampStatus(n);n.upd=Date.now();enqueue({t:'nota',op:'put',id,v:n});onData()}
 function lacakLink(n){const m=(getUrl().match(/\/macros\/s\/([A-Za-z0-9_-]{20,200})\//)||[])[1];if(!m||!n.c)return'';const base=cfg().lacakUrl||new URL('lacak.html',location.href).href;const t=S.sess&&S.sess.member&&S.sess.member.toko||'';return base+'?s='+m+'&c='+n.c+(t?'&t='+t:'')}
 const devOf=n=>[...new Set((n.items||[]).map(i=>i.tipe).filter(Boolean))].join(' / ');
@@ -751,7 +751,7 @@ function printHtml(html){const f=document.createElement('iframe');f.style.cssTex
 let unitF='toko';const LAMA=()=>+cfg().hariLama||30;
 V.unit={render(){
  $('#main').innerHTML=`<div class="card"><div class="row"><h2 style="margin:0">Antrean Unit</h2><span class="sp"></span><button class="sm" data-a="bulk" id="uBulk">Tandai semua “Diambil”</button></div>
- <div id="uSum" class="usum"></div><div class="chips" style="margin:.8rem 0">${[['toko','Di toko'],['proses','Proses'],['siap','Selesai, belum diambil'],['lama','⚠ Menginap lama'],['riwayat','Sudah diambil (riwayat)']].map(x=>`<button data-f="${x[0]}">${x[1]}</button>`).join('')}</div><div id="uL"></div></div>`;
+ <div id="uSum" class="usum"></div><div class="chips" style="margin:.8rem 0">${[['toko','Di toko'],['proses','Proses'],['siap','Selesai, belum diambil'],['lama','⚠ Menginap lama'],['batal','Batal (di toko)'],['batalk','Batal & dikembalikan'],['riwayat','Sudah diambil (riwayat)']].map(x=>`<button data-f="${x[0]}">${x[1]}</button>`).join('')}</div><div id="uL"></div></div>`;
  const m=$('#main');
  m.onclick=e=>{const b=e.target.closest('[data-f],[data-a]');if(!b)return;if(b.dataset.f){unitF=b.dataset.f;V.unit.list()}else{const a=b.dataset.a,id=b.dataset.id;
   if(a==='bulk'){const l=unitRows();if(l.length&&confirm(`Tandai ${l.length} unit sebagai Diambil?`))l.forEach(n=>setStatus(n.id,'Diambil'))}
@@ -766,17 +766,19 @@ V.unit={render(){
 const ST_TOKO=['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Dibatalkan'];
 function uSum(){const el=$('#uSum');if(!el)return;const all=Object.values(S.data.notas),c=x=>all.filter(n=>(n.st||'Diterima')===x).length,tot=all.filter(n=>ST_TOKO.includes(n.st||'Diterima')).length;
  const lm=all.filter(n=>ST_TOKO.includes(n.st||'Diterima')&&ageDays(n.tgl)>LAMA()).length,dm=all.filter(n=>n.st==='Diambil'),ymn=todayStr().slice(0,7),bln=dm.filter(n=>(n.pick||n.tgl||'').slice(0,7)===ymn).length;
- el.innerHTML=`<div class="utile big" data-f="toko" style="cursor:pointer"><b>${tot}</b><span>Unit di toko (berangkas)</span></div>`+['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Dibatalkan'].map(x=>`<div class="utile"><b>${c(x)}</b><span>${esc(stLbl(x).replace(/^\d\. /,''))}</span></div>`).join('')+(lm?`<div class="utile" data-f="lama" style="cursor:pointer;border-color:var(--bad,#c62828)"><b style="color:var(--bad,#c62828)">${lm}</b><span>Menginap lebih dari ${LAMA()} hari</span></div>`:'')+`<div class="utile" data-f="riwayat" style="cursor:pointer;border-color:var(--ok,#15803d)"><b>${dm.length}</b><span>Sudah diambil (total)</span></div><div class="utile" data-f="riwayat" style="cursor:pointer"><b>${bln}</b><span>Diambil bulan ini</span></div>`}
+ el.innerHTML=`<div class="utile big" data-f="toko" style="cursor:pointer"><b>${tot}</b><span>Unit di toko (berangkas)</span></div>`+['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Dibatalkan','Batal Dikembalikan'].map(x=>`<div class="utile" data-f="${({Selesai:'siap',Dibatalkan:'batal','Batal Dikembalikan':'batalk'})[x]||'proses'}" style="cursor:pointer"><b>${c(x)}</b><span>${esc(stLbl(x).replace(/^\d\. /,''))}</span></div>`).join('')+(lm?`<div class="utile" data-f="lama" style="cursor:pointer;border-color:var(--bad,#c62828)"><b style="color:var(--bad,#c62828)">${lm}</b><span>Menginap lebih dari ${LAMA()} hari</span></div>`:'')+`<div class="utile" data-f="riwayat" style="cursor:pointer;border-color:var(--ok,#15803d)"><b>${dm.length}</b><span>Sudah diambil (total)</span></div><div class="utile" data-f="riwayat" style="cursor:pointer"><b>${bln}</b><span>Diambil bulan ini</span></div>`}
 function unitRows(){const all=Object.values(S.data.notas),P=['Diterima','Dikerjakan','Menunggu konfirmasi'];
  if(unitF==='lama')return all.filter(n=>ST_TOKO.includes(n.st||'Diterima')&&ageDays(n.tgl)>LAMA()).sort((a,b)=>a.tgl.localeCompare(b.tgl));
  if(unitF==='toko')return all.filter(n=>ST_TOKO.includes(n.st||'Diterima')).sort((a,b)=>a.tgl.localeCompare(b.tgl)||(a.cr||0)-(b.cr||0));
  if(unitF==='proses')return all.filter(n=>P.includes(n.st||'Diterima')).sort((a,b)=>a.tgl.localeCompare(b.tgl)||a.cr-b.cr);
  if(unitF==='siap')return all.filter(n=>n.st==='Selesai').sort((a,b)=>a.tgl.localeCompare(b.tgl));
+ if(unitF==='batal')return all.filter(n=>n.st==='Dibatalkan').sort((a,b)=>a.tgl.localeCompare(b.tgl));
+ if(unitF==='batalk')return all.filter(n=>n.st==='Batal Dikembalikan').sort((a,b)=>(b.upd||0)-(a.upd||0)).slice(0,300);
  return all.filter(n=>n.st==='Diambil').sort((a,b)=>(b.upd||0)-(a.upd||0)).slice(0,300)}
 
 
 /* ============ pajak tahunan (PPh final) ============ */
-const omzetOf=n=>n.st==='Dibatalkan'?0:(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0);
+const omzetOf=n=>(n.st==='Dibatalkan'||n.st==='Batal Dikembalikan')?0:(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0);
 function pajakTahun(y){const c=cfg(),B=+c.pajakBatas||0,R=(+c.pajakTarif||0)/100;let cum=0;const out=[];
  for(let m=1;m<=12;m++){const ym=y+'-'+String(m).padStart(2,'0');let tun=0,tf=0;
   Object.values(S.data.notas).forEach(n=>{if(!inRec(n,ym))return;const o=omzetOf(n);if(n.metode==='TF')tf+=o;else tun+=o});
@@ -857,7 +859,7 @@ function absenV(){const B=$('#tmB');B.innerHTML=`<div class="card"><div class="r
 function rekapData(ym){const R={};cfg().teknisi.forEach(t=>R[t.n]={h:0,t:0,i:0,s:0,a:0,rw:0,g:0});const K={HADIR:'h',TELAT:'t',IZIN:'i',SAKIT:'s',ALPA:'a'};
  Object.values(S.data.absen).filter(a=>a.tgl.startsWith(ym)).forEach(a=>{if(R[a.n]&&K[a.s])R[a.n][K[a.s]]++});
  Object.values(S.data.notas).forEach(n=>{const T=[...new Set((n.items||[]).map(i=>i.tek))];if(inRec(n,ym)&&n.rw)T.forEach(t=>R[t]&&R[t].rw++);
-  if(!['Diambil','Dibatalkan'].includes(n.st||'Diterima')&&ageDays(n.tgl)>7)T.forEach(t=>R[t]&&R[t].g++)});
+  if(!['Diambil','Dibatalkan','Batal Dikembalikan'].includes(n.st||'Diterima')&&ageDays(n.tgl)>7)T.forEach(t=>R[t]&&R[t].g++)});
  Object.values(R).forEach(r=>{r.why=[];if(r.i>1)r.why.push('izin >1');if(r.a)r.why.push('alpa');if(r.t>2)r.why.push('telat >2');if(r.rw)r.why.push('rework');if(r.g)r.why.push('nota menggantung')});return R}
 function rekapV(){const el=$('#abRek');if(!el)return;const R=rekapData(S.ym);
  el.innerHTML=`<h3>Rekap ${ym2name(S.ym)} & syarat bonus rajin</h3><div class="tw" style="max-height:none"><table class="tl"><thead><tr><th>Teknisi</th><th class="n">Hadir</th><th class="n">Telat</th><th class="n">Izin</th><th class="n">Sakit</th><th class="n">Alpa</th><th class="n">Rework</th><th class="n">Menggantung</th><th>Bonus rajin</th></tr></thead><tbody>`+

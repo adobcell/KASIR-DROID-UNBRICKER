@@ -19,7 +19,7 @@ if(S.tab==='set'&&$('#cToko')&&!$('#cLogo')){$('#cToko').closest('.grid').insert
  $('#cLogoX').onclick=()=>{logoBaru='';kotor=true;toast('Tekan Simpan')};
  $('#cLog').onclick=async()=>{try{const r=await call({a:'log'});dialog('<h3>Riwayat aktivitas staf</h3>'+(r.log.map(x=>`<p style="border-bottom:1px solid var(--line);font-size:.8rem">${esc(x.join(' • '))}</p>`).join('')||'<p>Belum ada.</p>'))}catch(e){toast(e.message)}}}
 if($('#sAdd')&&!$('#sPeran'))$('#sAdd').insertAdjacentHTML('beforebegin','<select id="sPeran" aria-label="Peran"><option value="KASIR">Kasir</option><option value="TEKNISI">Teknisi</option></select> ');
-if(role()==='TEKNISI')$$('#main select option').forEach(o=>{if(/Diambil|Dibatalkan/.test(o.value)&&!o.selected)o.remove()})}
+if(role()==='TEKNISI')$$('#main select option').forEach(o=>{if(/Diambil|Dibatalkan|Dikembalikan/.test(o.value)&&!o.selected)o.remove()})}
 new MutationObserver(()=>pasang()).observe($('#main'),{childList:true,subtree:true});
 const c0=call;call=async b=>{if(b.a==='o_addstaf')b.peran=$('#sPeran')?.value;const r=await c0(b);if(r?.ditolak?.length)setTimeout(()=>toast('Ditolak: '+r.ditolak[0]),300);return r};
 const pn=printHtml;printHtml=h=>{const l=cfg().logo;if(l&&h.includes('NOTA SERVIS'))h=h.replace('<div class="c"><h1>',`<div class="c"><img src="${l}" style="width:56px;height:56px;object-fit:contain"><h1>`);pn(h)};
