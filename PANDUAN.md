@@ -4,13 +4,40 @@ Isi paket
 - `Code.gs` + `appsscript.json` → backend Google Apps Script (database = Google Sheet)
 - `index.html` (+ `config.js`, `sw.js`, `manifest.webmanifest`, 4 ikon, `qr.js`, `tertib.js`, `stok_awal.json`) → aplikasi kasir (PWA, bisa di-install di HP/PC)
 - `lacak.html` → halaman publik untuk pelanggan (status unit, tanpa harga & data pribadi)
-- `admin.html` → panel admin: daftar member, HWID, password, masa aktif, blokir
+- `admin.html` → panel admin: daftar member, HWID, key aktivasi, masa aktif, blokir, database toko, backup
+
+## 0. Alur kerja singkat (baca ini dulu)
+
+**Tidak ada password member.** Kunci keamanannya ada tiga: Gmail + No WA yang terdaftar, HWID perangkat (kode unik HP/PC), dan KEY aktivasi dari admin. Satu-satunya password adalah password admin untuk membuka `admin.html`.
+
+**A. Orang baru (misalnya pemilik toko baru)**
+1. Buka link aplikasi di HP/PC-nya. Layar login menampilkan HWID perangkat itu.
+2. Tab *Daftar baru* → isi Nama, Gmail, No WA → *Daftar & minta aktivasi*. WhatsApp ke admin terbuka otomatis berisi data itu.
+3. Admin membuka `admin.html` → baris berstatus **MENUNGGU** → **Setujui & buat key**. HWID terkunci, masa aktif terisi, key muncul di kolom *Key aktivasi*.
+4. Admin menekan **Kirim key WA**. Pemilik memasukkan key di layar login (sekali saja di perangkat itu). Sesudahnya masuk cukup dengan Gmail + No WA.
+5. Ganti HP/PC: admin menekan **Reset HWID**, pemilik daftar ulang dari perangkat baru, admin setujui dan kirim key baru.
+
+**B. Toko dan database**
+- *Toko utama* memakai Google Sheet utama (tempat sheet MEMBER). Semua akun yang tidak punya toko khusus memakai data toko utama.
+- Pemilik toko lain: tekan **Buat database toko**. Sistem membuat Google Sheet baru di Drive Anda khusus toko itu, akun tersebut otomatis menjadi **OWNER** toko itu, dan datanya terpisah dari toko lain.
+- Tabel *Toko & database* di bawah daftar member menunjukkan tiap toko: nama, ID, pemilik, jumlah anggota, dan tautan **Buka Sheet**.
+
+**C. Karyawan**
+- Pemilik membuat akun karyawan sendiri di aplikasi: **Tim → Akun karyawan** (pilih peran Kasir atau Teknisi). Karyawan tidak perlu key dari admin; HP-nya terkunci saat ia daftar pertama kali.
+- Karyawan memakai data toko pemiliknya, bukan toko lain.
+
+**D. Backup**
+- Tombol *Backup sekarang* menyalin Sheet utama dan semua Sheet toko ke folder **KASIR BACKUP** di Drive Anda. *Aktifkan backup harian* memasang jadwal jam 02.00. Salinan lebih dari 14 hari dihapus otomatis.
+- "0 disalin" artinya backup hari itu sudah ada, jadi tidak disalin dobel. Itu normal.
+
+**E. Sinkron**
+- Data kasir disimpan di HP lebih dulu. Saat offline, status "Offline • N antrean". Begitu internet kembali, aplikasi mengirim otomatis (percobaan ulang tiap 5 sampai 60 detik, juga saat aplikasi dibuka kembali).
 
 ## 1. Pasang backend (sekali saja)
 1. Buat **Google Sheet baru** (mis. `KASIR DROID UNBRICKER DB`). Jangan pakai file pembukuan lama agar sheet DESEMBER dkk. tidak tertimpa.
 2. Menu **Ekstensi → Apps Script**. Hapus isi `Code.gs`, tempel isi `Code.gs` dari paket.
 3. Klik ⚙ **Project Settings** → centang *Show "appsscript.json" manifest file* → ganti isinya dengan `appsscript.json` dari paket.
-4. Di baris atas `Code.gs` ubah `ADMIN_PASSWORD_AWAL` (password panel admin) dan `NAMA_TOKO_AWAL`. Simpan.
+4. Di baris atas `Code.gs` ubah `ADMIN_PASSWORD_AWAL` (satu-satunya password: untuk membuka panel admin) dan `NAMA_TOKO_AWAL`. Simpan.
 5. Pilih fungsi **setupAwal** → ▶ Run → izinkan akses akun Google Anda.
 6. **Deploy → New deployment → Web app** · *Execute as*: **Me** · *Who has access*: **Anyone** → Deploy. Salin **URL Web App** (berakhiran `/exec`).
    Setiap kali Code.gs diubah, deploy ulang lewat *Manage deployments → Edit → New version*.
@@ -24,10 +51,10 @@ Isi paket
 1. Pelanggan membuka aplikasi → layar login menampilkan **HWID perangkat**.
 2. Isi Gmail + No WA lalu tekan **Minta aktivasi** (atau kirim HWID manual ke admin via WA).
 3. Admin buka `admin.html` → login → baris kuning **PENDING** → **Setujui**: cek HWID, atur peran (OWNER/KASIR) dan masa aktif → Simpan.
-4. Panel menampilkan **Password** (format `XXXX-XXXX-XXXX`) yang dihitung dari Gmail + WA + HWID. Klik untuk salin, atau tombol **WA** untuk kirim otomatis ke pelanggan.
-5. Pelanggan login memakai **Gmail + No WA + Password**. Perangkat lain dengan HWID berbeda otomatis ditolak.
+4. Panel menampilkan **Key aktivasi** (format `XXXX-XXXX-XXXX`) yang dihitung dari Gmail + WA + HWID. Klik untuk salin, atau tombol **Kirim key WA**.
+5. Pelanggan memasukkan key sekali di perangkatnya, lalu masuk dengan **Gmail + No WA**. Perangkat lain dengan HWID berbeda otomatis ditolak.
 - Perpanjang: tombol +30h / +90h / +1th. Blokir: tombol Blokir (sesi di perangkat langsung keluar saat sinkron berikutnya).
-- Ganti perangkat: edit member → ganti HWID baru → password baru otomatis muncul.
+- Ganti perangkat: tekan Reset HWID → member daftar ulang dari perangkat barunya → Setujui → kirim key baru.
 
 ## 4. Pemakaian kasir
 - **Kasir**: satu nota boleh banyak item (tipe HP, kerusakan, biaya, nota merah, nota putih, teknisi). Laba, komisi %, clean margin dihitung otomatis. Tombol *Ambil dari stok* mengisi biaya (harga jual) & nota merah (modal) dan mengurangi stok.
@@ -97,16 +124,9 @@ Tab **Unit** menampilkan jumlah unit di toko per status. Filter "Di toko" (bawaa
 - Form Nota Baru: isi No HP pelanggan, lalu tekan **Simpan & kirim WA**. WhatsApp terbuka dengan pesan sesuai status nota, link lacak, dan total biaya (untuk status Menunggu konfirmasi dan Selesai).
 - Daftar nota di sebelah kanan form Kasir dan tab **Unit** punya tombol **WA** per nota untuk mengirim ulang pesan setelah status diganti.
 
-## 15. Alur lisensi baru: password buatan member, admin hanya mengunci HWID
+## 15. Alur lisensi (tanpa password member)
 
-1. **Member daftar sendiri** dari link aplikasi: tab *Daftar baru*, isi Nama, Gmail aktif (wajib), No WA (wajib), lalu buat dan ulangi password sendiri (minimal 6 karakter). Password hanya disimpan sebagai hash di Sheet, admin tidak bisa membacanya.
-2. **Hubungi admin:** aplikasi menyediakan tombol WhatsApp ke admin (nomor di `config.js` → `ADMIN_WA`). Pesannya berisi HWID, Gmail, No WA, dan nama. Password tidak ikut dikirim.
-3. **Admin** membuka `admin.html`, melihat permintaan berstatus PENDING, lalu menekan **Setujui & buat key**. Ini mengunci akun ke HWID tersebut dan membuat **key aktivasi** (terikat Gmail + No WA + HWID). Tombol **Kirim key WA** membuka WhatsApp ke member dengan pesan siap kirim. Ubah peran jadi OWNER lewat tombol Edit untuk pemilik toko.
-4. **Member memasukkan key** di layar login (kotak "Masukkan key dari admin") lalu menekan Aktifkan perangkat. Setelah itu masuk cukup dengan Gmail, No WA, dan password sendiri.
-5. Key hanya berlaku di HWID tersebut. Pindah perangkat: admin menekan **Reset HWID**, member mendaftar ulang di perangkat baru dengan password yang sama, lalu admin menyetujui dan mengirim key baru.
-6. **Lupa password:** admin menekan **Reset password** dan menyampaikan password sementara. Member menggantinya sendiri di menu Akun → Ganti password.
-7. Akun lama (dibuat admin atau versi sebelumnya) yang belum punya password: buka tab *Daftar baru* dengan Gmail dan No WA yang sama, lalu buat password. Jika perangkatnya sama dan sudah AKTIF, langsung bisa masuk.
-- Setelah menempel `Code.gs` baru dan Deploy → New version, `setupAwal` tidak lagi menimpa password admin yang sudah diganti.
+Lihat bagian 0 di atas. Ringkasnya: daftar sendiri, admin Setujui & buat key, member memasukkan key sekali, lalu masuk dengan Gmail + No WA. Tidak ada password member, tidak ada tombol Reset password, dan Google Sheet MEMBER tidak lagi punya kolom password. Sheet MEMBER lama dirapikan otomatis saat Code.gs baru dipakai, dengan sheet cadangan `MEMBER_CADANGAN_…`.
 
 ## 16. Satu Google Sheet per toko (v2.1)
 
@@ -203,3 +223,9 @@ Aturan diperiksa di server dan dicatat di sheet LOG (Atur > Riwayat aktivitas st
 - Pelanggan: coret di kolom pada form nota (digital), atau kosongkan untuk tanda tangan manual di kertas.
 - Petugas: menu Akun > Tanda tangan saya, centang cetak otomatis.
 - WAJIB tempel Code.gs baru dan Deploy versi baru.
+
+## rev13
+- Kolom password dihapus dari sheet MEMBER (migrasi otomatis + sheet cadangan), tombol/kolom password dihapus dari panel admin.
+- Perbaikan baris MEMBER yang kolomnya bergeser (toko tidak terbaca, jumlah anggota 0).
+- Sinkron otomatis: batas waktu 45 detik, percobaan ulang bertahap, sinkron saat online/buka aplikasi/fokus.
+- Akun yang dibuatkan database toko tidak lagi tercatat sebagai karyawan toko lain.

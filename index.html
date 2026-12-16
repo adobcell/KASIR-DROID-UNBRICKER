@@ -298,7 +298,7 @@ const waBtn=t=>{const u=adminLink();return u?`<a href="${u}" target="_blank" rel
 function loginGuide(err){
  const c=err.code;
  if(c==='unreg')lAct(`<p><b>Akun belum terdaftar.</b> Buat akun di tab Daftar baru, atau hubungi admin.</p><button type="button" id="gReg">Buka tab Daftar</button>${waBtn()}`);
- else if(c==='nopass')lAct(`<p><b>Password belum dibuat.</b> Buat password Anda sendiri di tab Daftar baru.</p><button type="button" id="gReg">Buka tab Daftar</button>`);
+
  else if(c==='pending'||c==='hwid')lAct(`<p><b>${c==='pending'?'Menunggu persetujuan admin.':'Perangkat ini belum terdaftar.'}</b> Kirim HWID Anda ke admin. Admin mengunci HWID lalu mengirim <b>key</b> lewat WhatsApp.</p>${waBtn()}`);
  else if(c==='needkey'||c==='badkey')keyBox(c==='badkey'?err.message:'');
  else if(c==='tokoexp'||c==='notoko')lAct(`<p><b>${esc(err.message)}</b></p>${waBtn('Hubungi admin')}`);
@@ -716,16 +716,13 @@ V.me={render(){meInfo=null;$('#main').innerHTML=`<div class="card"><h3>Absen har
  list(){meHakDraw();meLogDraw();meKomDraw();if(myTek()&&!meInfo&&!meLd){meLd=1;meStartGeo();meLoad().finally(()=>meLd=0)}else if(!myTek())meAbsDraw()}};
 
 /* ============ view: AKUN ============ */
-function ganti(){dialog(`<h3>Ganti password</h3><div class="grid"><div><label>Password lama</label><input id="pwL" type="password" autocomplete="current-password"></div><div><label>Password baru (min. 6 karakter)</label><input id="pwB" type="password" autocomplete="new-password"></div><div><label>Ulangi password baru</label><input id="pwB2" type="password" autocomplete="new-password"></div><div class="err" id="pwE"></div></div><div class="row" style="margin-top:.7rem"><span class="sp"></span><button onclick="dlg.close()">Batal</button><button class="pri" id="pwS">Simpan</button></div>`,d=>{
- $('#pwS',d).onclick=async()=>{const lama=$('#pwL',d).value,baru=$('#pwB',d).value;if(baru.length<6)return $('#pwE',d).textContent='Password baru minimal 6 karakter.';if(baru!==$('#pwB2',d).value)return $('#pwE',d).textContent='Ulangi password tidak sama.';
-  try{await call({a:'gantipass',lama,baru});dlg.close();toast('Password diganti')}catch(e){$('#pwE',d).textContent=e.message}}})}
 V.akun={render(){const m=S.sess.member;let sisa='tanpa batas';if(m.expired){const d=Math.ceil((new Date(m.expired+'T23:59:59')-new Date())/864e5);sisa=d>=0?`${d} hari lagi`:'habis'}
  $('#main').innerHTML=`<div class="card"><h2>Lisensi & Akun</h2><table class="tl"><tbody>
  <tr><td class="mut">Nama</td><td>${esc(m.nama||'-')} <span class="badge">${esc(m.role)}</span></td></tr><tr><td class="mut">Gmail</td><td>${esc(m.email)}</td></tr><tr><td class="mut">No WA</td><td>${esc(m.wa)}</td></tr>
  <tr><td class="mut">HWID</td><td style="font-family:monospace">${esc(m.hwid||HWID)}</td></tr><tr><td class="mut">Status</td><td>${esc(m.status)}</td></tr><tr><td class="mut">Berlaku s/d</td><td>${m.expired?fmtTgl(m.expired):'Tanpa batas'} <span class="mut">(${sisa})</span></td></tr>
  <tr><td class="mut">Sinkron terakhir</td><td>${S.last?new Date(S.last).toLocaleString('id-ID'):'-'} • antrean ${S.q.length}</td></tr></tbody></table>
  <div class="row" style="margin-top:1rem"><button data-a="sync">Sinkron sekarang</button><button data-a="tema">🎨 Atur tampilan</button><button class="bad" data-a="out">Keluar</button></div></div>`;
- $('#main').onclick=e=>{const a=e.target.dataset.a;if(a==='tema')openTheme();else if(a==='pw')ganti();else if(a==='sync')sync();else if(a==='out'&&confirm('Keluar dari aplikasi?'))logout()}}};
+ $('#main').onclick=e=>{const a=e.target.dataset.a;if(a==='tema')openTheme();else if(a==='sync')sync();else if(a==='out'&&confirm('Keluar dari aplikasi?'))logout()}}};
 
 /* ============ status unit, lacak, WA ============ */
 function katList(){const b=['LCD','BATRE','ACC','SPAREPART'],u=Object.values(S.data.stok||{}).map(s=>s.k);return[...new Set([...b,...(cfg().kategori||[]),...u].map(x=>String(x||'').toUpperCase().trim()).filter(Boolean))]}
