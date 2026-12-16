@@ -779,7 +779,7 @@ function unitRows(){const all=Object.values(S.data.notas),P=['Diterima','Dikerja
 const omzetOf=n=>n.st==='Dibatalkan'?0:(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0);
 function pajakTahun(y){const c=cfg(),B=+c.pajakBatas||0,R=(+c.pajakTarif||0)/100;let cum=0;const out=[];
  for(let m=1;m<=12;m++){const ym=y+'-'+String(m).padStart(2,'0');let tun=0,tf=0;
-  Object.values(S.data.notas).forEach(n=>{if(!n.tgl.startsWith(ym))return;const o=omzetOf(n);if(n.metode==='TF')tf+=o;else tun+=o});
+  Object.values(S.data.notas).forEach(n=>{if(!inRec(n,ym))return;const o=omzetOf(n);if(n.metode==='TF')tf+=o;else tun+=o});
   const om=tun+tf,prev=cum;cum+=om;const kena=Math.max(0,cum-B)-Math.max(0,prev-B),pajak=Math.round(kena*R);
   const ny=m===12?(+y+1)+'-01':y+'-'+String(m+1).padStart(2,'0');
   out.push({ym,m,tun,tf,om,cum,kena,pajak,tempo:ny+'-15',bayar:!!(c.pajakBayar||{})[ym]})}
@@ -856,7 +856,7 @@ function absenV(){const B=$('#tmB');B.innerHTML=`<div class="card"><div class="r
   if(!s){delete S.data.absen[id];enqueue({t:'absen',op:'del',id})}else{const v={...(S.data.absen[id]||{}),id,tgl:t,n,s,note};S.data.absen[id]=v;enqueue({t:'absen',op:'put',id,v})}rekapV()};rekapV()}
 function rekapData(ym){const R={};cfg().teknisi.forEach(t=>R[t.n]={h:0,t:0,i:0,s:0,a:0,rw:0,g:0});const K={HADIR:'h',TELAT:'t',IZIN:'i',SAKIT:'s',ALPA:'a'};
  Object.values(S.data.absen).filter(a=>a.tgl.startsWith(ym)).forEach(a=>{if(R[a.n]&&K[a.s])R[a.n][K[a.s]]++});
- Object.values(S.data.notas).forEach(n=>{const T=[...new Set((n.items||[]).map(i=>i.tek))];if(n.tgl.startsWith(ym)&&n.rw)T.forEach(t=>R[t]&&R[t].rw++);
+ Object.values(S.data.notas).forEach(n=>{const T=[...new Set((n.items||[]).map(i=>i.tek))];if(inRec(n,ym)&&n.rw)T.forEach(t=>R[t]&&R[t].rw++);
   if(!['Diambil','Dibatalkan'].includes(n.st||'Diterima')&&ageDays(n.tgl)>7)T.forEach(t=>R[t]&&R[t].g++)});
  Object.values(R).forEach(r=>{r.why=[];if(r.i>1)r.why.push('izin >1');if(r.a)r.why.push('alpa');if(r.t>2)r.why.push('telat >2');if(r.rw)r.why.push('rework');if(r.g)r.why.push('nota menggantung')});return R}
 function rekapV(){const el=$('#abRek');if(!el)return;const R=rekapData(S.ym);
@@ -978,5 +978,6 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 <script src="fitur.js"></script>
 <script src="ttd.js"></script>
 <script src="qris.js"></script>
+<script src="akuntansi.js"></script>
 </body>
 </html>

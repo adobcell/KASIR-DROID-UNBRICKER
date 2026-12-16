@@ -56,7 +56,7 @@ new MutationObserver(pasang).observe($('#main'),{childList:true,subtree:true});
 
 /* DP masuk kas pada tanggal nota, sisanya saat unit diambil */
 const calc0=V.kas.calc;V.kas.calc=()=>{const K=calc0(),d=kasD,amt=new Map();let inC=0,inT=0;const ns=[];
-Object.values(S.data.notas).forEach(n=>{const x=info(n);if(n.st==='Dibatalkan'&&!x.dp)return;const ev=x.dp?[[n.tgl,Math.min(x.dp,x.tot),n.metode],n.st==='Diambil'&&[n.pick,x.sisa,x.lm||n.metode]]:[[n.tgl,x.tot,n.metode]];
+Object.values(S.data.notas).forEach(n=>{const x=info(n);if(n.st==='Dibatalkan'&&!x.dp)return;const ev=x.dp?[[n.tgl,Math.min(x.dp,x.tot),n.metode],n.st==='Diambil'&&[n.pick||n.done||n.tgl,x.sisa,x.lm||n.metode]]:(n.st==='Diambil'?[[n.pick||n.done||n.tgl,x.tot,n.metode]]:[]);
 ev.forEach(v=>{if(!v||v[0]!==d)return;if(!amt.has(n))ns.push(n);amt.set(n,(amt.get(n)||0)+v[1]);v[2]==='TF'?inT+=v[1]:inC+=v[1]})});
 return{...K,ns,inC,inT,tot:n=>amt.get(n)||0}};
 const st0=setStatus;setStatus=(id,st)=>{const n=S.data.notas[id],x=n&&info(n);if(!(st==='Diambil'&&x.dp&&x.sisa))return st0(id,st);
