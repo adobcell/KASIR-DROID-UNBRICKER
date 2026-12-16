@@ -229,3 +229,5 @@ Aturan diperiksa di server dan dicatat di sheet LOG (Atur > Riwayat aktivitas st
 - Perbaikan baris MEMBER yang kolomnya bergeser (toko tidak terbaca, jumlah anggota 0).
 - Sinkron otomatis: batas waktu 45 detik, percobaan ulang bertahap, sinkron saat online/buka aplikasi/fokus.
 - Akun yang dibuatkan database toko tidak lagi tercatat sebagai karyawan toko lain.
+
+- Perbaikan penting: kasir yang membuat nota BARU gagal sinkron (error server 'Cannot read properties of null'), sehingga antrean macet dan status Offline terus. Sudah diperbaiki; satu data bermasalah juga tidak lagi menahan antrean lain. Status merah kini menampilkan pesan error server.

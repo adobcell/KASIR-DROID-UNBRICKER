@@ -250,6 +250,7 @@ let syncing=false,syncAt=0,retryN=0,rt,st;const scheduleSync=()=>{clearTimeout(s
 const retrySync=()=>{clearTimeout(rt);const w=Math.min(60,5*Math.pow(2,retryN++))*1000;rt=setTimeout(sync,w)};
 function setPill(mode,msg){const p=$('#pill');if(!p)return;const n=S.q.length;
  if(mode==='sy'){p.className='pill sy';p.textContent='⟳ Sinkron…'}
+ else if(mode==='err'){p.className='pill off';p.textContent='⚠ Server: '+String(msg||'').slice(0,46)+(n?` • ${n} antrean`:'');p.title=msg||''}
  else if(mode==='off'){p.className='pill off';p.textContent='⚠ Offline'+(n?` • ${n} antrean`:'');p.title=msg||'Ketuk untuk coba lagi'}
  else if(!mode&&n&&!syncing){p.className='pill off';p.textContent='⏳ '+n+' menunggu sinkron';p.title='Ketuk untuk sinkron'}
  else{p.className='pill ok';const d=new Date(S.last||Date.now());p.textContent='✓ Tersinkron '+z2(d.getHours())+':'+z2(d.getMinutes());p.title='Ketuk untuk sinkron'}}
@@ -269,7 +270,7 @@ async function sync(){
   while(S.q.length){const ops=S.q.slice(0,100);await call({a:'push',ops});S.q=S.q.filter(o=>!ops.includes(o))}
   const r=await call({a:'pull'});S.last=Date.now();S.sess.member=r.member;applyServer(r);persist();retryN=0;clearTimeout(rt);setPill('ok');onData();
  }catch(e){
-  if(e.auth){toast(e.message);logout(e.message);}else{setPill('off',e.message);retrySync()}
+  if(e.auth){toast(e.message);logout(e.message);}else{setPill(e.net?'off':'err',e.message);retrySync()}
  }finally{syncing=false}
 }
 setInterval(()=>{if(S.sess&&(S.q.length||document.visibilityState==='visible'))sync()},30000);
