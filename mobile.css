@@ -15,7 +15,7 @@
  .ni .row button,.ni .row select{flex:1 1 30%}
  dialog{width:100%;max-width:100%;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:88dvh;padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
  #toast{bottom:6rem;width:max-content}
- #login{padding:3.8rem .7rem 1rem;place-items:start center}
+ #login{padding:1rem .7rem;place-items:start center}
  html[data-navmode=bottom] nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible;box-shadow:0 -4px 16px #0002}
  html[data-navmode=bottom] nav button{min-width:0;min-height:54px;border-radius:12px;font-size:.7rem;overflow:hidden}
  html[data-navmode=bottom] nav .mm{display:block}

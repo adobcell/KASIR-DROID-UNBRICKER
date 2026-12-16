@@ -2,7 +2,7 @@
 (()=>{const WM='by. Deroid Unbricker';
 const st=document.createElement('style');st.textContent=`.wm{text-align:center;font-size:.72rem;opacity:.6;padding:.6rem}#hdBrand{display:flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:700;width:100%;order:-1}#hdBrand img{width:24px;height:24px;border-radius:6px;object-fit:contain}@media(min-width:821px){#hdBrand{display:none}}
 body[data-role=KASIR] [data-act=del],body[data-role=KASIR] [data-a=del],body[data-role=TEKNISI] :is([data-act=del],[data-a=del],[data-a=edit],[data-act=edit],[data-a=wa],[data-a=link],[data-a=print],[data-x=label]){display:none!important}`;document.head.appendChild(st);
-for(const id of['app','login']){const d=document.createElement('div');d.className='wm';d.textContent=WM;(id==='app'?$('#main').parentNode:$('#login').firstElementChild||$('#login')).appendChild(d)}
+for(const id of['app','login']){const d=document.createElement('div');d.className='wm';d.textContent=WM;(id==='app'?$('#main').parentNode:$('#login .lbox')||$('#login')).appendChild(d)}
 const role=()=>S.sess?.member?.role||'';
 const brand=()=>{const c=S.sess?cfg():LS.get('kp_brand',null);if(!c)return;if(S.sess)LS.set('kp_brand',{toko:c.toko,logo:c.logo||''});const src=c.logo||'icon-192.png';
 $$('.brand img').forEach(i=>{if(i.getAttribute('src')!==src)i.src=src});const nm=$('#nvName')||$('#lbName');for(const e of[$('#nvName'),$('#lbName')])if(e&&e.textContent!==c.toko)e.textContent=c.toko;
