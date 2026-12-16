@@ -1,9 +1,9 @@
 /* Tanda tangan: digital (coret di layar) atau manual (kolom kosong di nota) */
 (()=>{const RS=new Map(),email=()=>S.sess?.member?.email||'';
-const rasterOf=(cv,W=192)=>{const h=Math.max(8,Math.round(cv.height*W/cv.width)),t=document.createElement('canvas');t.width=W;t.height=h;const g=t.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,h);g.drawImage(cv,0,0,W,h);const px=g.getImageData(0,0,W,h).data,bw=W/8,d=[];
+const rasterOf=(cv,W=176)=>{const h=Math.max(8,Math.round(cv.height*W/cv.width)),t=document.createElement('canvas');t.width=W;t.height=h;const g=t.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,h);g.drawImage(cv,0,0,W,h);const px=g.getImageData(0,0,W,h).data,bw=W/8,d=[];
 for(let y=0;y<h;y++)for(let b=0;b<bw;b++){let v=0;for(let k=0;k<8;k++)v=v<<1|(px[(y*W+b*8+k)*4]<170?1:0);d.push(v)}return[29,118,48,0,bw&255,bw>>8,h&255,h>>8,...d]};
 const prep=url=>{if(!url||RS.has(url))return;RS.set(url,null);const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=300;c.height=120;c.getContext('2d').drawImage(i,0,0,300,120);RS.set(url,rasterOf(c))};i.src=url};
-window.TTD={raster:u=>u?RS.get(u)||null:null,mine:()=>LS.get('kp_ttdon',0)?LS.get('kp_ttd_'+email(),''):''};
+window.TTD={rasterOf,raster:u=>u?RS.get(u)||null:null,mine:()=>LS.get('kp_ttdon',0)?LS.get('kp_ttd_'+email(),''):''};
 const pad=(host,init,onChange)=>{host.innerHTML='<canvas width="300" height="120" style="width:100%;max-width:320px;height:120px;border:1px dashed var(--line,#999);border-radius:10px;background:#fff;touch-action:none"></canvas>';const cv=host.firstChild,g=cv.getContext('2d');let on=false,ink=false;g.lineWidth=2.6;g.lineCap=g.lineJoin='round';g.strokeStyle='#000';
 const xy=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*120/r.height]};
 const put=url=>{g.clearRect(0,0,300,120);ink=false;if(url){const i=new Image();i.onload=()=>{g.drawImage(i,0,0,300,120);ink=true};i.src=url}};

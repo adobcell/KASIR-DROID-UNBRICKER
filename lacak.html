@@ -69,8 +69,9 @@ function view(d){
  '<div class="card"><span class="muted small">Unit Anda</span><div class="dev">'+esc(d.device||'-')+'</div><span class="muted small">No. nota '+esc(d.no)+'</span>'+
  '<span class="badge '+cls+'">'+esc(st==='Diambil'?'Sudah diambil':st==='Diterima'?'Diterima':st)+'</span><div>'+esc(MSG[st]||'')+'</div>'+w+'</div>';
  if(st!=='Dibatalkan')h+='<div class="card"><h2>Perjalanan unit</h2><ol class="steps">'+lis+'</ol></div>';
+ if(d.qris&&/^data:image\/png;base64,/.test(d.qris))h+='<div class="card" style="text-align:center"><h2>Pembayaran</h2><img src="'+d.qris+'" alt="QR pembayaran" style="width:240px;max-width:100%;image-rendering:pixelated"><div class="muted small">Scan QR, nominal sesuai nota Anda.'+(d.payinfo?'<br>'+esc(d.payinfo):'')+'</div></div>';
  if(wa)h+='<a class="btn" href="https://wa.me/'+wa+'?text='+txt+'" target="_blank" rel="noopener">Hubungi kami lewat WhatsApp</a>';
- h+='<div class="foot muted small">Halaman ini hanya menampilkan status pengerjaan, tanpa harga dan data pribadi.<br>Diperbarui otomatis. <button class="btn sec" id="rf" style="padding:.35rem .8rem;margin-top:8px">Muat ulang</button></div>';
+ h+='<div class="foot muted small">Halaman ini hanya menampilkan status pengerjaan dan QR pembayaran, tanpa harga dan data pribadi.<br>Diperbarui otomatis. <button class="btn sec" id="rf" style="padding:.35rem .8rem;margin-top:8px">Muat ulang</button></div>';
  app.innerHTML=h;var b=document.getElementById('rf');if(b)b.onclick=load;}
 function fail(msg,sub){app.innerHTML='<div class="card"><h2>'+esc(msg)+'</h2><span class="muted">'+esc(sub||'')+'</span><div><button class="btn" id="rf">Coba lagi</button></div></div>';var b=document.getElementById('rf');if(b)b.onclick=load;}
 function load(){
