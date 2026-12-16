@@ -229,8 +229,8 @@ const devInfo=()=>(navigator.userAgentData?.platform||navigator.platform||'')+' 
 /* ============ API ============ */
 async function api(body){
  const url=getUrl();if(!url)throw Object.assign(new Error('URL server belum diisi (tombol ⚙ Server).'),{});
- let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch{throw Object.assign(new Error('Tidak bisa terhubung ke server.'),{net:true})}
- let j;try{j=await r.json()}catch{throw Object.assign(new Error('Respon server tidak valid. Cek URL & deployment.'),{net:true})}
+ let r;const ac=new AbortController(),to=setTimeout(()=>ac.abort(),45000);try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ac.signal})}catch{clearTimeout(to);throw Object.assign(new Error('Tidak bisa terhubung ke server.'),{net:true})}
+ let j;try{j=await r.json();clearTimeout(to)}catch{clearTimeout(to);throw Object.assign(new Error('Respon server tidak valid. Cek URL & deployment.'),{net:true})}
  if(!j.ok)throw Object.assign(new Error(j.err||'Gagal'),{auth:!!j.auth,code:j.code||''});
  return j;
 }
@@ -246,7 +246,8 @@ const isOwner=()=>S.sess?.member?.role==='OWNER';
 const dk=()=>'kp_data_'+(S.sess?.member?.email||'');
 const persist=()=>LS.set(dk(),{data:S.data,q:S.q,last:S.last,ssUrl:S.ssUrl});
 function enqueue(op){S.q=S.q.filter(o=>!(o.t===op.t&&o.id===op.id&&o.t!=='cfg')&&!(o.t==='cfg'&&op.t==='cfg'));S.q.push(op);persist();setPill();scheduleSync()}
-let syncing=false,st;const scheduleSync=()=>{clearTimeout(st);st=setTimeout(sync,500)};
+let syncing=false,syncAt=0,retryN=0,rt,st;const scheduleSync=()=>{clearTimeout(st);st=setTimeout(sync,500)};
+const retrySync=()=>{clearTimeout(rt);const w=Math.min(60,5*Math.pow(2,retryN++))*1000;rt=setTimeout(sync,w)};
 function setPill(mode,msg){const p=$('#pill');if(!p)return;const n=S.q.length;
  if(mode==='sy'){p.className='pill sy';p.textContent='⟳ Sinkron…'}
  else if(mode==='off'){p.className='pill off';p.textContent='⚠ Offline'+(n?` • ${n} antrean`:'');p.title=msg||'Ketuk untuk coba lagi'}
@@ -260,16 +261,22 @@ function applyServer(r){
 }
 async function call(body){return api({...body,email:S.sess.member.email,hwid:HWID,tok:S.sess.tok})}
 async function sync(){
- if(syncing||!S.sess)return;syncing=true;setPill('sy');
+ if(syncing&&Date.now()-syncAt>90000)syncing=false;
+ if(syncing||!S.sess)return;
+ if(navigator.onLine===false){setPill('off','Tidak ada internet. Data tersimpan di HP dan dikirim otomatis saat online.');return}
+ syncing=true;syncAt=Date.now();setPill('sy');
  try{
   while(S.q.length){const ops=S.q.slice(0,100);await call({a:'push',ops});S.q=S.q.filter(o=>!ops.includes(o))}
-  const r=await call({a:'pull'});S.last=Date.now();S.sess.member=r.member;applyServer(r);persist();setPill('ok');onData();
+  const r=await call({a:'pull'});S.last=Date.now();S.sess.member=r.member;applyServer(r);persist();retryN=0;clearTimeout(rt);setPill('ok');onData();
  }catch(e){
-  if(e.auth){toast(e.message);logout(e.message);}else setPill('off',e.message);
+  if(e.auth){toast(e.message);logout(e.message);}else{setPill('off',e.message);retrySync()}
  }finally{syncing=false}
 }
-setInterval(()=>{if(S.sess&&document.visibilityState==='visible')sync()},60000);
-addEventListener('online',()=>sync());
+setInterval(()=>{if(S.sess&&(S.q.length||document.visibilityState==='visible'))sync()},30000);
+const kickSync=()=>{retryN=0;clearTimeout(rt);if(S.sess)sync()};
+addEventListener('online',kickSync);addEventListener('focus',kickSync);addEventListener('pageshow',kickSync);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')kickSync()});
+addEventListener('offline',()=>setPill('off','Tidak ada internet. Data tersimpan di HP dan dikirim otomatis saat online.'));
 
 /* ============ login ============ */
 function showLogin(msg){$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#hwid').textContent=HWID;$('#lErr').textContent=msg||'';
