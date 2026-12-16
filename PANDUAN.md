@@ -163,7 +163,7 @@ Lihat bagian 0 di atas. Ringkasnya: daftar sendiri, admin Setujui & buat key, me
 
 **Panel admin:** daftar *Langganan segera habis* (WA perpanjang, +30 hari) dan kartu *Backup Google Drive*.
 
-**Memasang backup harian:** buka Apps Script, pilih fungsi `pasangBackupHarian`, klik Jalankan sekali, lalu Izinkan akses Drive. Atau pakai tombol di panel admin setelah izin itu diberikan. Salinan masuk ke folder KASIR BACKUP di Drive Anda.
+**Memasang backup harian:** buka Apps Script, pilih fungsi `setupAwal`, klik Jalankan sekali, lalu Izinkan akses Drive. Atau pakai tombol di panel admin setelah izin itu diberikan. Salinan masuk ke folder KASIR BACKUP di Drive Anda.
 
 ## 19. Absen mandiri karyawan dan Dashboard staf (v2.4)
 
@@ -193,7 +193,7 @@ Lihat bagian 0 di atas. Ringkasnya: daftar sendiri, admin Setujui & buat key, me
 - DP masuk Kas pada tanggal nota; sisa masuk saat status Diambil (pilih CASH/TF). Laporan tetap mencatat omzet di tanggal nota.
 - Tombol Label dan Foto pada daftar nota/unit, estimasi selesai, ketentuan 30 hari di nota dan pesan WA.
 - Slip gaji bertanda tangan dan Cetak serah terima.
-- WAJIB: tempel Code.gs baru, pilih fungsi izinFoto lalu Run (izinkan Drive), kemudian Deploy > Manage deployments > Edit > New version.
+- WAJIB: tempel Code.gs baru, pilih fungsi setupAwal lalu Run (izinkan Drive), kemudian Deploy > Manage deployments > Edit > New version.
 
 ## Pembaruan rev5: hak akses
 | Peran | Menu | Batasan |
@@ -231,3 +231,8 @@ Aturan diperiksa di server dan dicatat di sheet LOG (Atur > Riwayat aktivitas st
 - Akun yang dibuatkan database toko tidak lagi tercatat sebagai karyawan toko lain.
 
 - Perbaikan penting: kasir yang membuat nota BARU gagal sinkron (error server 'Cannot read properties of null'), sehingga antrean macet dan status Offline terus. Sudah diperbaiki; satu data bermasalah juga tidak lagi menahan antrean lain. Status merah kini menampilkan pesan error server.
+
+## rev16: lebih simpel
+- Di Apps Script cukup jalankan **setupAwal** (aman diulang). Fungsi ini sekaligus: menyiapkan sheet, merapikan MEMBER, meminta izin Drive untuk foto, memasang backup harian jam 02.00, dan merapikan tampilan PENGATURAN. Fungsi pasangBackupHarian dan izinFoto sudah digabung ke sini.
+- Fungsi lain di daftar: doGet, doPost, onOpen berjalan otomatis; backupHarian = backup sekarang; bangunUlangSemuaLaporan = bangun ulang laporan bulanan bila perlu.
+- Sheet **PENGATURAN** sekarang punya tabel ringkasan yang mudah dibaca di kolom D:E (identitas toko, perhitungan, gaji, absensi, pajak, karyawan). Itu hanya tampilan; ubah pengaturan lewat menu Atur di aplikasi. Kolom B (data sistem) diperkecil dan diberi warna abu.
