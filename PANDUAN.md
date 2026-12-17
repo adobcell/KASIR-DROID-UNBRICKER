@@ -33,6 +33,27 @@ Isi paket
 **E. Sinkron**
 - Data kasir disimpan di HP lebih dulu. Saat offline, status "Offline • N antrean". Begitu internet kembali, aplikasi mengirim otomatis (percobaan ulang tiap 5 sampai 60 detik, juga saat aplikasi dibuka kembali).
 
+**F. Alur nota dan uang (rev17, baca ini)**
+
+Satu nota melewati status: **Diterima → Dikerjakan → (Menunggu konfirmasi) → Selesai → Diambil**. Bisa juga **Dibatalkan**.
+
+| Kejadian | Uang di laci (Tutup Kas / sheet KAS HARIAN) | Laporan, komisi, gaji, zakat, pajak |
+|---|---|---|
+| Nota dibuat tanpa DP | Belum ada | Belum dihitung |
+| Nota dibuat dengan DP | DP masuk laci di tanggal nota | Belum dihitung |
+| Unit Selesai (belum diambil) | Tidak berubah | Belum dihitung |
+| Unit **Diambil** | Sisa tagihan (total - DP) masuk di tanggal diambil, CASH/TF sesuai pilihan pelunasan | **Dihitung penuh** di tanggal diambil |
+| Dibatalkan, DP dikembalikan | DP keluar lewat pengeluaran "Refund DP nota ..." | Tidak dihitung |
+| Dibatalkan, DP ditahan | DP tetap di laci | Dihitung sebagai "Biaya cek / DP ditahan" |
+
+- Laporan bulanan (aplikasi dan sheet) memakai **tanggal diambil**. Nota yang dibuat bulan lalu tapi diambil bulan ini muncul di bulan ini dengan catatan "[nota dd/mm]".
+- Kartu kuning di atas Laporan menampilkan unit yang belum diambil: jumlah, nilai, DP yang sudah diterima, sisa tagihan. Itu uang yang belum terhitung.
+- Sheet **STATUS UNIT**: semua unit dengan status berwarna, tanggal masuk/selesai/diambil, total, DP, sisa tagihan, dan kolom "DI LAPORAN?" (Ya / Belum / Batal).
+- Sheet **KAS HARIAN**: per hari masuk dan keluar CASH/TF, saldo laci sistem (berjalan dari hari ke hari), kolom UANG FISIK (isi manual, tetap tersimpan) dan SELISIH otomatis. Modal awal laci diatur di Atur → Perhitungan.
+- Kas awal di Tutup Kas otomatis diambil dari saldo hari sebelumnya, tetap bisa diubah manual.
+- Hanya pemilik yang boleh membatalkan nota. Hutang, piutang, dan kasbon tidak termasuk hitungan laci.
+
+
 ## 1. Pasang backend (sekali saja)
 1. Buat **Google Sheet baru** (mis. `KASIR DROID UNBRICKER DB`). Jangan pakai file pembukuan lama agar sheet DESEMBER dkk. tidak tertimpa.
 2. Menu **Ekstensi → Apps Script**. Hapus isi `Code.gs`, tempel isi `Code.gs` dari paket.
@@ -236,3 +257,14 @@ Aturan diperiksa di server dan dicatat di sheet LOG (Atur > Riwayat aktivitas st
 - Di Apps Script cukup jalankan **setupAwal** (aman diulang). Fungsi ini sekaligus: menyiapkan sheet, merapikan MEMBER, meminta izin Drive untuk foto, memasang backup harian jam 02.00, dan merapikan tampilan PENGATURAN. Fungsi pasangBackupHarian dan izinFoto sudah digabung ke sini.
 - Fungsi lain di daftar: doGet, doPost, onOpen berjalan otomatis; backupHarian = backup sekarang; bangunUlangSemuaLaporan = bangun ulang laporan bulanan bila perlu.
 - Sheet **PENGATURAN** sekarang punya tabel ringkasan yang mudah dibaca di kolom D:E (identitas toko, perhitungan, gaji, absensi, pajak, karyawan). Itu hanya tampilan; ubah pengaturan lewat menu Atur di aplikasi. Kolom B (data sistem) diperkecil dan diberi warna abu.
+
+## rev17: alur uang yang jelas
+Laporan kini berbasis unit **Diambil**. Ditambah sheet STATUS UNIT dan KAS HARIAN, pilihan DP saat membatalkan nota, kas awal otomatis, dan Modal awal laci. Lihat bagian 0.F. Setelah menempel Code.gs baru: jalankan **setupAwal**, lalu Deploy → New version. Sheet bulanan lama akan dibangun ulang otomatis memakai aturan baru saat ada perubahan nota, atau jalankan **bangunUlangSemuaLaporan** sekali.
+
+## rev19
+1. **Pindah domain tanpa HWID berubah.** HWID dihitung dari kode acak yang tersimpan di browser, dan browser menyimpannya per alamat. Alamat baru = browser dianggap perangkat baru. Cara aman: di `config.js` versi yang masih ada di alamat lama isi `PINDAH_KE: "https://deroidservicepro.web.id/"`. Di layar login alamat lama muncul tombol **Buka alamat baru**, yang membawa kode perangkat sehingga HWID tetap sama. Untuk perangkat yang sudah terlanjur berubah: panel admin → Edit member → ganti HWID dengan yang tampil di layar login, atau **Reset HWID**.
+2. Tulisan **Hubungi admin** di layar login sekarang bisa diketuk dan membuka WhatsApp admin berisi Gmail, No WA, dan HWID perangkat.
+3. **Laporan:** kolom pertama sekarang **NO NOTA**, ditambah kolom **TGL NOTA** dan **STATUS UNIT** (aplikasi dan sheet bulanan). Kartu kuning "Unit belum diambil" punya daftar unit beserta statusnya.
+4. **QR pembayaran berwarna.** Unggah gambar QRIS utuh (poster/screenshot) di Atur. Halaman lacak dan nota cetak menampilkannya berwarna seperti aslinya. Printer thermal otomatis memakai bagian QR-nya saja (hitam-putih). Anggota toko lain cukup mengunggah gambar QRIS mereka sendiri. Unggah ulang gambar QR agar versi warnanya tersimpan.
+5. **Unit batal.** Di menu Unit ada kotak **Batal, unit masih di toko** dan **Batal, sudah dikembalikan ke pelanggan**; keduanya bisa diketuk. Tombol **Sudah dikembalikan** mencatat unit diserahkan kembali (kasir boleh). Pilihan status pada baris unit batal bisa dipakai untuk membuka nota lagi (misalnya pelanggan memutuskan lanjut servis). Sheet STATUS UNIT menulis "Dibatalkan, masih di toko" atau "Dibatalkan, sudah dikembalikan".
+6. Tanggal selesai/diambil kini dijaga server: staf tidak bisa mengarang tanggal.
