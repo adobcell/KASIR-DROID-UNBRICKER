@@ -335,7 +335,7 @@ $('#fReg').onsubmit=async e=>{e.preventDefault();const m=$('#rErr');m.style.colo
  }catch(err){m.style.color='var(--bad)';m.textContent=err.message}finally{b.disabled=false;b.textContent='Daftar & minta aktivasi'}};
 
 /* ============ shell ============ */
-const TABS=[['me','🏠','Dashboard',0,1],['kasir','🧾','Kasir'],['jual','🛍','Jual'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['kas','🏧','Kas'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
+const TABS=[['me','🏠','Dashboard',0,1],['kasir','🧾','Kasir'],['jual','🛍','Jual'],['katalog','📋','Katalog'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['kas','🏧','Kas'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
 const tabOk=t=>(!t[3]||isOwner())&&(!t[4]||!isOwner())&&(S.sess?.member?.role!=='TEKNISI'||['me','unit','tim','akun'].includes(t[0]));
 function enterApp(){
 S.data={notas:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{},cfg:{}};S.q=[];
@@ -452,7 +452,7 @@ V.kasir={render(){
  $('#main').innerHTML=dlHTML()+`<div class="k2"><div class="kcol"><div class="card kf" id="kform">
   <div class="kf-head"><div><div class="kf-t" id="kTitle">Nota Baru</div><div class="mut" style="font-size:.85rem">Isi data pelanggan, unit, dan layanan</div></div><span class="sp"></span><button class="sm hide" id="kCancel" data-act="cancel">Batal edit</button><div class="kf-no"><small>No. Nota</small><b id="fNo">—</b></div></div>
   <section class="ks"><h4><i>1</i>Pelanggan</h4><div class="grid g3"><div><label>Tanggal</label><input type="date" id="fTgl"></div><div><label>Nama / No user</label><input id="fNama" list="dlCust" autocomplete="off" placeholder="Nama pelanggan (opsional)"></div><div><label>No WA pelanggan</label><input id="fHp" type="tel" inputmode="tel" placeholder="08… untuk kabar & lacak"></div></div><div class="row" style="margin-top:.5rem"><button class="sm" type="button" id="fKon">📇 Ambil dari kontak HP</button><span class="mut" style="font-size:.78rem">atau ketik nama: pelanggan lama terisi otomatis</span></div></section>
-  <section class="ks"><h4><i>2</i>Unit & layanan<span class="sp"></span><button class="sm" data-act="pick">📦 Dari stok</button></h4><div class="chips" id="quick" style="margin-bottom:.7rem"></div><div id="items"></div><button class="dash" data-act="addItem">＋ Tambah item</button></section>
+  <section class="ks"><h4><i>2</i>Unit & layanan<span class="sp"></span><button class="sm" data-act="kat">📋 Katalog</button><button class="sm" data-act="pick">📦 Dari stok</button></h4><div class="chips" id="quick" style="margin-bottom:.7rem"></div><div id="items"></div><button class="dash" data-act="addItem">＋ Tambah item</button></section>
   <section class="ks"><h4><i>3</i>Pembayaran & status</h4><div class="grid g3"><div><label>Metode bayar</label><div class="seg" id="fMet"><button data-m="CASH" type="button">CASH</button><button data-m="TF" type="button">TF</button></div></div>
    <div><label>Status unit</label><select id="fSt">${stOpt()}</select></div><div><label>Garansi (hari)</label><input id="fWar" type="number" min="0" inputmode="numeric"></div></div>
    <div class="grid g2" style="margin-top:.7rem"><div><label>Keterangan</label><input id="fKet" placeholder="mis. DIRGA NOTA"></div><label class="chk"><input type="checkbox" id="fRw"> Tandai rework / komplain</label></div>
@@ -1043,5 +1043,6 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 <script src="ttd.js"></script>
 <script src="qris.js"></script>
 <script src="jual.js"></script>
+<script src="katalog.js"></script>
 </body>
 </html>
