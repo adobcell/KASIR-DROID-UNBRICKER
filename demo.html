@@ -332,11 +332,10 @@ $('#fReg').onsubmit=async e=>{e.preventDefault();const m=$('#rErr');m.style.colo
   lAct(`<p><b>${esc(r.msg)}</b></p><p>WhatsApp ke admin dibuka otomatis berisi nama, Gmail, No WA, dan HWID Anda. Jika tidak terbuka, tekan tombol di bawah lalu kirim pesannya. Admin akan membalas dengan <b>key</b>.</p>${waBtn('Kirim pesan aktivasi ke admin')}<button type="button" id="gIn">Saya sudah dapat key dari admin</button>`);
   $('#gIn').onclick=()=>{loginTab('in');keyBox('')};
    try{const u=adminLink();if(u)window.open(u,'_blank')}catch(e){}
-   try{const u=adminLink();if(u)window.open(u,'_blank')}catch(e){}
  }catch(err){m.style.color='var(--bad)';m.textContent=err.message}finally{b.disabled=false;b.textContent='Daftar & minta aktivasi'}};
 
 /* ============ shell ============ */
-const TABS=[['me','🏠','Dashboard',0,1],['kasir','🧾','Kasir'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['kas','🏧','Kas'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
+const TABS=[['me','🏠','Dashboard',0,1],['kasir','🧾','Kasir'],['jual','🛍','Jual'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['kas','🏧','Kas'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
 const tabOk=t=>(!t[3]||isOwner())&&(!t[4]||!isOwner())&&(S.sess?.member?.role!=='TEKNISI'||['me','unit','tim','akun'].includes(t[0]));
 function enterApp(){
 S.data={notas:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{},cfg:{}};S.q=[];
@@ -358,7 +357,7 @@ function pctOf(t){const c=cfg(),x=(c.teknisi||[]).find(z=>z.n===t);return x?+x.p
 function calcItem(it,useStored){const c=cfg(),b=+it.biaya||0,m=+it.merah||0,p=+it.putih||0,laba=b-m-(c.putihKurangi?p:0);
  const pct=useStored&&it.pct!=null?+it.pct:((it.pct0!=null&&it.tek0===it.tek)?+it.pct0:pctOf(it.tek));const kom=laba*pct/100;return{b,m,p,laba,pct,kom,clean:laba-kom}}
 /* Pendapatan diakui saat unit DIAMBIL, pada tanggal diambil. DP tetap masuk laci pada tanggal nota (lihat Tutup Kas). */
-const rdN=n=>n.pick||n.done||n.tgl,totN=n=>(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0),dpN=n=>Math.min(Math.max(0,+((n.items||[])[0]||{}).dp||0),Math.max(0,totN(n)));
+const isJual=n=>(n.items||[]).some(i=>i&&i.jual),rdN=n=>n.pick||n.done||n.tgl,totN=n=>(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0),dpN=n=>Math.min(Math.max(0,+((n.items||[])[0]||{}).dp||0),Math.max(0,totN(n)));
 function monthData(ym){const notas=Object.values(S.data.notas).filter(n=>n.st==='Diambil'&&rdN(n).startsWith(ym)),keluar=Object.values(S.data.keluar).filter(k=>k.tgl.startsWith(ym));return{notas,keluar}}
 function buildRows(notas,keluar){const days={},out=[];let no=0;const slot=t=>days[t]||(days[t]={n:[],k:[]});
  notas.forEach(n=>slot(rdN(n)).n.push(n));keluar.forEach(k=>slot(k.tgl).k.push(k));
@@ -367,7 +366,7 @@ function buildRows(notas,keluar){const days={},out=[];let no=0;const slot=t=>day
   d.k.sort((a,b)=>(a.cr||0)-(b.cr||0)).forEach(k=>{out.push({no:first?no:'',tgl:t,k,kind:'k',id:k.id});first=false})});
  return out}
 function totals(ym){const{notas,keluar}=monthData(ym),c=cfg();let F=0,G=0,H=0,K=0,L=0,M=0;const tek={};
- notas.forEach(n=>(n.items||[]).forEach(it=>{const x=calcItem(it,true);F+=x.b;G+=x.m;H+=x.p;K+=x.kom;L+=x.clean;const t=it.tek||'-';(tek[t]=tek[t]||{u:0,laba:0,kom:0}).u+=it.sys?0:1;tek[t].laba+=x.laba;tek[t].kom+=x.kom}));
+ notas.forEach(n=>(n.items||[]).forEach(it=>{const x=calcItem(it,true);F+=x.b;G+=x.m;H+=x.p;K+=x.kom;L+=x.clean;if(it.jual)return;const t=it.tek||'-';(tek[t]=tek[t]||{u:0,laba:0,kom:0}).u+=it.sys?0:1;tek[t].laba+=x.laba;tek[t].kom+=x.kom}));
  keluar.forEach(k=>M+=+k.nom||0);const cm=L-M;return{F,G,H,K,L,M,cm,zakat:cm*(+c.zakat)/100,tek}}
 
 /* ============ view: KASIR ============ */
@@ -806,7 +805,7 @@ V.unit={render(){
    <td class="n" style="white-space:nowrap">${wa?`<a href="${wa}" target="_blank" rel="noopener"><button class="sm">WA</button></a> `:''}${n.st==='Dibatalkan'?(retOf(n)?`<button class="sm" data-a="unret" data-id="${n.id}">Batalkan pengembalian</button> `:`<button class="sm pri" data-a="ret" data-id="${n.id}">Sudah dikembalikan</button> `):''}<button class="sm" data-a="link" data-id="${n.id}">Link</button> <button class="sm" data-a="print" data-id="${n.id}">Cetak</button> <button class="sm" data-a="edit" data-id="${n.id}">Edit</button></td></tr>`}).join('')+`</tbody></table></div>`:'<p class="mut">Tidak ada unit.</p>'}};
 let unitYm='';
 function uMon(){const el=$('#uMon');if(!el)return;const cur=todayStr().slice(0,7);unitYm=unitYm||cur;
- const all=Object.values(S.data.notas),yms=[...new Set([cur,unitYm,...all.map(n=>n.tgl.slice(0,7))])].sort().reverse(),L=all.filter(n=>n.tgl.startsWith(unitYm)),c=f=>L.filter(f).length,
+ const all=Object.values(S.data.notas).filter(n=>!isJual(n)),yms=[...new Set([cur,unitYm,...all.map(n=>n.tgl.slice(0,7))])].sort().reverse(),L=all.filter(n=>n.tgl.startsWith(unitYm)),c=f=>L.filter(f).length,
  proses=c(n=>['Diterima','Menunggu konfirmasi','Dikerjakan'].includes(n.st||'Diterima')),selesai=c(n=>n.st==='Selesai'),amb=c(n=>n.st==='Diambil'),bt=c(n=>n.st==='Dibatalkan'),btT=c(n=>n.st==='Dibatalkan'&&!retOf(n)),
  hap=isOwner()&&S.audit?S.audit.hapus.filter(h=>h.jenis==='Nota'&&h.tgl.startsWith(unitYm)).length:null,T=(b,t,x='')=>`<div class="utile"${x}><b>${b}</b><span>${t}</span></div>`;
  el.innerHTML=`<div class="row" style="margin-bottom:.5rem"><b>Ringkasan unit masuk</b><select id="uMs" style="width:auto">${yms.map(y=>`<option value="${y}" ${y===unitYm?'selected':''}>${ym2name(y)}</option>`).join('')}</select>${closedYm(unitYm)?'<span class="st d">🔒 Buku ditutup</span>':''}<span class="sp"></span>${isOwner()?'<button class="sm" id="uAud">Riwayat hapus & log aktivitas</button>':''}</div>
@@ -821,10 +820,10 @@ function auditV(){dialog('<h3>Riwayat hapus & log aktivitas</h3><p class="mut">M
  <h4 style="margin:.8rem 0 .3rem">Log aktivitas staf</h4><div class="tw" style="max-height:34vh"><table class="tl"><thead><tr><th>Waktu</th><th>Oleh</th><th>Aksi</th><th>Hasil</th></tr></thead><tbody>${G}</tbody></table></div>
  <div class="row" style="margin-top:.8rem"><span class="sp"></span><button class="pri" onclick="dlg.close()">Tutup</button></div>`;uMon()}).catch(e=>{d.innerHTML='<h3>Gagal memuat</h3><p>'+esc(e.message)+'</p><button onclick="dlg.close()">Tutup</button>'})})}
 const ST_TOKO=['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai','Dibatalkan'];
-function uSum(){const el=$('#uSum');if(!el)return;const all=Object.values(S.data.notas),c=x=>all.filter(n=>(n.st||'Diterima')===x).length,tot=all.filter(diToko).length;
+function uSum(){const el=$('#uSum');if(!el)return;const all=Object.values(S.data.notas).filter(n=>!isJual(n)),c=x=>all.filter(n=>(n.st||'Diterima')===x).length,tot=all.filter(diToko).length;
  const lm=all.filter(n=>diToko(n)&&ageDays(n.tgl)>LAMA()).length,bt=all.filter(n=>n.st==='Dibatalkan'&&!retOf(n)).length,bk=all.filter(n=>n.st==='Dibatalkan'&&retOf(n)).length,dm=all.filter(n=>n.st==='Diambil'),ymn=todayStr().slice(0,7),bln=dm.filter(n=>(n.pick||n.tgl||'').slice(0,7)===ymn).length;
  el.innerHTML=`<div class="utile big" data-f="toko" style="cursor:pointer"><b>${tot}</b><span>Unit di toko (berangkas)</span></div>`+['Diterima','Menunggu konfirmasi','Dikerjakan','Selesai'].map(x=>`<div class="utile" data-f="${x==='Selesai'?'siap':'proses'}" style="cursor:pointer"><b>${c(x)}</b><span>${esc(stLbl(x).replace(/^\d\. /,''))}</span></div>`).join('')+`<div class="utile" data-f="batal" style="cursor:pointer;border-color:#e0a000"><b>${bt}</b><span>Batal, unit masih di toko</span></div><div class="utile" data-f="kembali" style="cursor:pointer"><b>${bk}</b><span>Batal, sudah dikembalikan ke pelanggan</span></div>`+(lm?`<div class="utile" data-f="lama" style="cursor:pointer;border-color:var(--bad,#c62828)"><b style="color:var(--bad,#c62828)">${lm}</b><span>Menginap lebih dari ${LAMA()} hari</span></div>`:'')+`<div class="utile" data-f="riwayat" style="cursor:pointer;border-color:var(--ok,#15803d)"><b>${dm.length}</b><span>Sudah diambil (total)</span></div><div class="utile" data-f="riwayat" style="cursor:pointer"><b>${bln}</b><span>Diambil bulan ini</span></div>`}
-function unitRows(){const all=Object.values(S.data.notas),P=['Diterima','Dikerjakan','Menunggu konfirmasi'];
+function unitRows(){const all=Object.values(S.data.notas).filter(n=>!isJual(n)),P=['Diterima','Dikerjakan','Menunggu konfirmasi'];
  if(unitF==='batal')return all.filter(n=>n.st==='Dibatalkan'&&!retOf(n)).sort((a,b)=>a.tgl.localeCompare(b.tgl));
  if(unitF==='kembali')return all.filter(n=>n.st==='Dibatalkan'&&retOf(n)).sort((a,b)=>retOf(b).localeCompare(retOf(a)));
  if(unitF==='lama')return all.filter(n=>diToko(n)&&ageDays(n.tgl)>LAMA()).sort((a,b)=>a.tgl.localeCompare(b.tgl));
@@ -1043,5 +1042,6 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 <script src="fitur.js"></script>
 <script src="ttd.js"></script>
 <script src="qris.js"></script>
+<script src="jual.js"></script>
 </body>
 </html>
