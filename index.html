@@ -262,8 +262,8 @@ function setPill(mode,msg){const p=$('#pill');if(!p)return;const n=S.q.length;
  else if(!mode&&n&&!syncing){p.className='pill off';p.textContent='⏳ '+n+' menunggu sinkron';p.title='Ketuk untuk sinkron'}
  else{p.className='pill ok';const d=new Date(S.last||Date.now());p.textContent='✓ Tersinkron '+z2(d.getHours())+':'+z2(d.getMinutes());p.title='Ketuk untuk sinkron'}}
 function applyServer(r){
- const m={notas:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{}};r.servis.forEach(x=>m.notas[x.id]=x);r.keluar.forEach(x=>m.keluar[x.id]=x);r.stok.forEach(x=>m.stok[x.id]=x);(r.absen||[]).forEach(x=>m.absen[x.id]=x);(r.kasbon||[]).forEach(x=>m.kasbon[x.id]=x);(r.hutang||[]).forEach(x=>m.hutang[x.id]=x);
- const map={nota:'notas',keluar:'keluar',stok:'stok',absen:'absen',kasbon:'kasbon',hutang:'hutang'};
+ const m={notas:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{},beli:{}};r.servis.forEach(x=>m.notas[x.id]=x);r.keluar.forEach(x=>m.keluar[x.id]=x);r.stok.forEach(x=>m.stok[x.id]=x);(r.absen||[]).forEach(x=>m.absen[x.id]=x);(r.kasbon||[]).forEach(x=>m.kasbon[x.id]=x);(r.hutang||[]).forEach(x=>m.hutang[x.id]=x);(r.beli||[]).forEach(x=>m.beli[x.id]=x);
+ const map={nota:'notas',keluar:'keluar',stok:'stok',absen:'absen',kasbon:'kasbon',hutang:'hutang',beli:'beli'};
  S.q.forEach(o=>{if(o.t==='cfg'){r.cfg=o.v;return}const c=map[o.t];if(o.op==='del')delete m[c][o.id];else m[c][o.id]={...o.v,id:o.id}});
  S.data={...m,cfg:r.cfg||{}};S.ssUrl=r.ssUrl||S.ssUrl;
 }
@@ -339,7 +339,7 @@ $('#fReg').onsubmit=async e=>{e.preventDefault();const m=$('#rErr');m.style.colo
  }catch(err){m.style.color='var(--bad)';m.textContent=err.message}finally{b.disabled=false;b.textContent='Daftar & minta aktivasi'}};
 
 /* ============ shell ============ */
-const TABS=[['me','🏠','Dashboard',0,1],['kasir','🧾','Kasir'],['jual','🛍','Jual'],['katalog','📋','Katalog'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['kas','🏧','Kas'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
+const TABS=[['me','🏠','Dashboard',0,1],['kasir','🧾','Kasir'],['jual','🛍','Jual'],['beli','🤝','Beli'],['katalog','📋','Katalog'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['kas','🏧','Kas'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
 const tabOk=t=>(!t[3]||isOwner())&&(!t[4]||!isOwner())&&(S.sess?.member?.role!=='TEKNISI'||['me','unit','tim','akun'].includes(t[0]));
 function enterApp(){
 S.data={notas:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{},cfg:{}};S.q=[];
@@ -1051,5 +1051,6 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 <script>thApply()</script>
 <script src="jual.js"></script>
 <script src="katalog.js"></script>
+<script src="beli.js"></script>
 </body>
 </html>
