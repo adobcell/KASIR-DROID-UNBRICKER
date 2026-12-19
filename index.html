@@ -127,7 +127,7 @@ table.md{margin:.6rem 0}table.md th,table.md td{border:1px solid var(--line);pad
 </style>
 <link rel="stylesheet" href="mobile.css">
 <script>
-const TH_DEF={mode:'auto',accent:'teal',size:16,dens:'comfy',nav:'auto',width:'std',hc:0,k2:1};
+const TH_DEF={mode:'auto',accent:'teal',size:16,dens:'comfy',nav:'auto',width:'std',hc:0,k2:1,bg:'off'};
 const PAL={light:{bg:'#eef2f1',card:'#ffffff',ink:'#0b1715',mut:'#43534f',line:'#c5d3d0',bad:'#b91c1c',warn:'#a16207',ok:'#15803d',onpri:'#ffffff'},
  dark:{bg:'#0b1211',card:'#141f1d',ink:'#f1f7f5',mut:'#b8cac6',line:'#37524d',bad:'#fca5a5',warn:'#fcd34d',ok:'#86efac',onpri:'#04130f'}};
 const HC={light:{ink:'#000000',mut:'#1c2926',line:'#6f827e'},dark:{ink:'#ffffff',mut:'#e0ece9',line:'#7aa099'}};
@@ -140,7 +140,7 @@ function thApply(t){t=t||thGet();const dark=t.mode==='dark'||(t.mode==='auto'&&m
  Object.entries(p).forEach(([k,v])=>st.setProperty('--'+k,v));st.setProperty('--pri',a[0]);st.setProperty('--pri2',a[1]);st.setProperty('--pri-soft',a[2]);
  st.fontSize=t.size+'px';st.colorScheme=m;st.setProperty('--cp',t.dens==='compact'?'.7rem':'1.1rem');st.setProperty('--tp',t.dens==='compact'?'.3rem .45rem':'.6rem .6rem');
  r.dataset.width=t.width;r.dataset.k2=t.k2?'1':'0';r.dataset.navmode=t.nav==='auto'?(innerWidth<=820?'bottom':'side'):t.nav;
- const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',a[0])}
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',a[0]);if(window.TEMA){TEMA.set(t.bg);TEMA.recolor()}}
 thApply();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>thApply())}catch{}addEventListener('resize',()=>thApply());
 </script>
 </head>
@@ -1022,6 +1022,7 @@ function openTheme(){const t=thGet(),seg=(k,o)=>`<div class="chips" style="margi
  <div><label>Posisi menu</label>${seg('nav',[['auto','Otomatis'],['side','Samping'],['bottom','Bawah']])}</div>
  <div><label>Lebar halaman</label>${seg('width',[['std','Standar'],['full','Penuh']])}</div>
  <div><label>Kasir 2 kolom (layar lebar)</label>${seg('k2',[[1,'Ya'],[0,'Tidak']])}</div>
+ <div><label>Latar bergerak</label>${seg('bg',[['off','Mati'],['bubble','Gelembung air'],['flow','Arus'],['ant','Semut']])}<small class="mut">Animasi ringan, berhenti otomatis saat tab tidak dibuka. Mati bila HP diatur "kurangi gerakan".</small></div>
  <div><label>Kontras warna</label>${seg('hc',[[0,'Normal'],[1,'Tinggi']])}</div></div>
  <p class="mut" style="font-size:.8rem;margin:.8rem 0 0">Pengaturan ini hanya berlaku di perangkat ini.</p>
  <div class="row" style="margin-top:.8rem"><button id="thRs">Kembalikan bawaan</button><span class="sp"></span><button class="pri" onclick="dlg.close()">Selesai</button></div>`,d=>{
@@ -1042,6 +1043,8 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 <script src="fitur.js"></script>
 <script src="ttd.js"></script>
 <script src="qris.js"></script>
+<script src="tema.js"></script>
+<script>thApply()</script>
 <script src="jual.js"></script>
 <script src="katalog.js"></script>
 </body>
