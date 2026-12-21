@@ -170,7 +170,7 @@ thApply();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change
    <div><label>Gmail aktif (wajib)</label><input id="rEmail" type="email" placeholder="nama@gmail.com" required></div>
    <div><label>No WhatsApp (wajib)</label><input id="rWa" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required></div>
    <div class="err" id="rErr"></div>
-   <button class="pri" id="rBtn">Daftar &amp; minta aktivasi</button>
+   <button class="pri" id="rBtn">Daftar</button>
   </form>
   <div id="lAct" class="hide lact"></div>
   <hr style="border:0;border-top:1px solid var(--line);margin:1rem 0">
@@ -262,8 +262,8 @@ function setPill(mode,msg){const p=$('#pill');if(!p)return;const n=S.q.length;
  else if(!mode&&n&&!syncing){p.className='pill off';p.textContent='⏳ '+n+' menunggu sinkron';p.title='Ketuk untuk sinkron'}
  else{p.className='pill ok';const d=new Date(S.last||Date.now());p.textContent='✓ Tersinkron '+z2(d.getHours())+':'+z2(d.getMinutes());p.title='Ketuk untuk sinkron'}}
 function applyServer(r){
- const m={notas:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{},beli:{}};r.servis.forEach(x=>m.notas[x.id]=x);r.keluar.forEach(x=>m.keluar[x.id]=x);r.stok.forEach(x=>m.stok[x.id]=x);(r.absen||[]).forEach(x=>m.absen[x.id]=x);(r.kasbon||[]).forEach(x=>m.kasbon[x.id]=x);(r.hutang||[]).forEach(x=>m.hutang[x.id]=x);(r.beli||[]).forEach(x=>m.beli[x.id]=x);
- const map={nota:'notas',keluar:'keluar',stok:'stok',absen:'absen',kasbon:'kasbon',hutang:'hutang',beli:'beli'};
+ const m={notas:{},keluar:{},stok:{},absen:{},kasbon:{},hutang:{}};r.servis.forEach(x=>m.notas[x.id]=x);r.keluar.forEach(x=>m.keluar[x.id]=x);r.stok.forEach(x=>m.stok[x.id]=x);(r.absen||[]).forEach(x=>m.absen[x.id]=x);(r.kasbon||[]).forEach(x=>m.kasbon[x.id]=x);(r.hutang||[]).forEach(x=>m.hutang[x.id]=x);
+ const map={nota:'notas',keluar:'keluar',stok:'stok',absen:'absen',kasbon:'kasbon',hutang:'hutang'};
  S.q.forEach(o=>{if(o.t==='cfg'){r.cfg=o.v;return}const c=map[o.t];if(o.op==='del')delete m[c][o.id];else m[c][o.id]={...o.v,id:o.id}});
  S.data={...m,cfg:r.cfg||{}};S.ssUrl=r.ssUrl||S.ssUrl;
 }
@@ -333,10 +333,15 @@ $('#fReg').onsubmit=async e=>{e.preventDefault();const m=$('#rErr');m.style.colo
  const b=$('#rBtn');b.disabled=true;b.textContent='Mengirim…';
  try{const r=await api({a:'daftar',email,wa,nama,hwid:HWID,info:devInfo()});
   $('#lEmail').value=email;$('#lWa').value=wa;LS.set('kp_login',{email,wa});
+  if(r.trial){const d=adminWa(),tx=encodeURIComponent(`Halo admin, saya baru mendaftar di aplikasi Kasir ${cfg().toko}.\nNama: ${nama||'-'}\nGmail: ${email}\nNo WA: ${wa}\nHWID: ${HWID}\nAkun aktif sampai ${r.expired}.`);
+   lAct(`<p><b>${esc(r.msg)}</b></p><p>Langkah terakhir: kirim pesan perkenalan ke admin lewat WhatsApp (isinya sudah terisi), lalu tekan <b>Masuk ke aplikasi</b>.</p>${d?`<a href="https://wa.me/${d}?text=${tx}" target="_blank" rel="noopener" id="gWaT"><button type="button" class="pri" style="width:100%">1. Kirim pesan ke admin</button></a>`:'<p class="mut">Nomor WA admin belum diisi di config.js.</p>'}<button type="button" id="gGo" ${d?'disabled':''} style="width:100%;margin-top:.5rem">2. Masuk ke aplikasi</button>`);
+   const w=$('#gWaT');if(w)w.onclick=()=>setTimeout(()=>{$('#gGo').disabled=false},1200);
+   $('#gGo').onclick=async()=>{const g=$('#gGo');g.disabled=true;g.textContent='Masuk…';try{const l=await api({a:'login',email,wa,hwid:HWID,info:devInfo()});LS.set('kp_login',{email,wa});S.sess={tok:l.tok,exp:l.exp,member:l.member,toko:l.toko};LS.set('kp_sess',S.sess);enterApp()}catch(er){g.disabled=false;g.textContent='2. Masuk ke aplikasi';m.style.color='var(--bad)';m.textContent=er.message}};
+   return}
   lAct(`<p><b>${esc(r.msg)}</b></p><p>WhatsApp ke admin dibuka otomatis berisi nama, Gmail, No WA, dan HWID Anda. Jika tidak terbuka, tekan tombol di bawah lalu kirim pesannya. Admin akan membalas dengan <b>key</b>.</p>${waBtn('Kirim pesan aktivasi ke admin')}<button type="button" id="gIn">Saya sudah dapat key dari admin</button>`);
   $('#gIn').onclick=()=>{loginTab('in');keyBox('')};
    try{const u=adminLink();if(u)window.open(u,'_blank')}catch(e){}
- }catch(err){m.style.color='var(--bad)';m.textContent=err.message}finally{b.disabled=false;b.textContent='Daftar & minta aktivasi'}};
+ }catch(err){m.style.color='var(--bad)';m.textContent=err.message}finally{b.disabled=false;b.textContent='Daftar'}};
 
 /* ============ shell ============ */
 const TABS=[['me','🏠','Dashboard',0,1],['kasir','🧾','Kasir'],['jual','🛍','Jual'],['beli','🤝','Beli'],['katalog','📋','Katalog'],['unit','🔧','Unit'],['laporan','📊','Laporan',1],['pajak','🧮','Pajak',1],['keluar','💸','Keluar'],['kas','🏧','Kas'],['utang','💳','Utang'],['stok','📦','Stok'],['tim','👥','Tim'],['set','⚙️','Atur',1],['akun','👤','Akun']];
@@ -610,7 +615,7 @@ V.kas={render(){kasD=kasD||todayStr();
  const go2=()=>{kasD=$('#kaD').value||todayStr();$('#kaL').textContent=fmtLong(kasD);V.kas.body()};
  $('#kaD').onchange=go2;$('#main').onclick=e=>{const b=e.target.closest('[data-d]');if(b){$('#kaD').value=addD(todayStr(),+b.dataset.d);go2()}};go2()},
  calc(){const d=kasD,ns=Object.values(S.data.notas).filter(n=>n.tgl===d&&n.st!=='Dibatalkan').sort((a,b)=>(a.cr||0)-(b.cr||0)),tot=n=>(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0),ks=Object.values(S.data.keluar).filter(k=>k.tgl===d);
-  const inC=ns.filter(n=>n.metode!=='TF').reduce((q,n)=>q+tot(n),0),inT=ns.filter(n=>n.metode==='TF').reduce((q,n)=>q+tot(n),0),outC=ks.filter(k=>k.metode!=='TF').reduce((q,k)=>q+(+k.nom||0),0),outT=ks.filter(k=>k.metode==='TF').reduce((q,k)=>q+(+k.nom||0),0);
+  const sj=n=>isJual(n)?Math.min(+((n.items||[])[0]||{}).sisa||0,tot(n)):0,inC=ns.filter(n=>n.metode!=='TF').reduce((q,n)=>q+tot(n)-sj(n),0),inT=ns.filter(n=>n.metode==='TF').reduce((q,n)=>q+tot(n)-sj(n),0),outC=ks.filter(k=>k.metode!=='TF').reduce((q,k)=>q+(+k.nom||0),0),outT=ks.filter(k=>k.metode==='TF').reduce((q,k)=>q+(+k.nom||0),0);
   const sv=LS.get('kp_kas_'+(S.sess.member.email)+'_'+d,{awal:0,fisik:null});return{ns,ks,tot,inC,inT,outC,outT,sv}},
  body(){const K=V.kas.calc(),{ns,ks,tot,inC,inT,outC,outT,sv}=K,awal=+sv.awal||0,exp=awal+inC-outC,has=sv.fisik!=null&&sv.fisik!=='',sel=has?(+sv.fisik)-exp:0;
   $('#kaB').innerHTML=`<div class="usum"><div class="utile"><b>${ns.length}</b><span>Nota bertransaksi</span></div><div class="utile"><b>${rp(inC)}</b><span>Masuk CASH</span></div><div class="utile"><b>${rp(inT)}</b><span>Masuk TF</span></div><div class="utile"><b>${rp(outC)}</b><span>Keluar CASH</span></div><div class="utile"><b>${rp(outT)}</b><span>Keluar TF</span></div></div>
@@ -962,7 +967,7 @@ V.utang={render(){
   $$('.chips [data-uf]').forEach(b=>b.classList.toggle('on',b.dataset.uf===utF));
   const rows=(utF==='LUNAS'?all.filter(h=>sisaH(h)<=0):open.filter(h=>h.j===utF)).sort((a,b)=>(a.tempo||'9999').localeCompare(b.tempo||'9999')||a.tgl.localeCompare(b.tgl));
   l.innerHTML=rows.length?`<div class="tw" style="max-height:none"><table class="tl"><tbody>`+rows.map(h=>{const s=sisaH(h),pct=h.nom?Math.round((h.nom-s)/h.nom*100):100,lt=s>0&&h.tempo&&h.tempo<td;
-   return`<tr><td><b>${esc(h.n)}</b>${h.hp?` <span class="mut">${esc(h.hp)}</span>`:''}<br><small class="mut">${esc(h.ket||'-')} • ${fmtTgl(h.tgl)}${h.tempo?` • tempo ${fmtTgl(h.tempo)}`:''}</small>${lt?'<br><span class="late">lewat jatuh tempo</span>':''}</td>
+   return`<tr><td><b>${esc(h.n)}</b>${h.hp?` <span class="mut">${esc(HPV(h.hp))}</span>`:''}<br><small class="mut">${esc(h.ket||'-')} • ${fmtTgl(h.tgl)}${h.tempo?` • tempo ${fmtTgl(h.tempo)}`:''}</small>${lt?'<br><span class="late">lewat jatuh tempo</span>':''}</td>
    <td style="min-width:130px"><div class="bar"><i style="width:${pct}%"></i></div><small class="mut">${rp(h.nom-s)} dari ${rp(h.nom)}</small></td><td class="n" style="white-space:nowrap">${s?`<b>${rp(s)}</b><br><small class="mut">sisa</small>`:'<span class="st d">Lunas</span>'}</td>
    <td class="n" style="white-space:nowrap">${s?`<button class="sm" data-h="bayar" data-id="${h.id}">${h.j==='HUTANG'?'Bayar':'Terima'}</button> `:''}${s&&h.j==='PIUTANG'&&h.hp?`<button class="sm" data-h="wa" data-id="${h.id}">Tagih WA</button> `:''}<button class="sm" data-h="riw" data-id="${h.id}">Riwayat</button> <button class="sm bad" data-h="del" data-id="${h.id}">×</button></td></tr>`}).join('')+`</tbody></table></div>`:'<p class="mut">Tidak ada catatan.</p>'}};
 
@@ -1052,5 +1057,6 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 <script src="jual.js"></script>
 <script src="katalog.js"></script>
 <script src="beli.js"></script>
+<script src="wa.js"></script>
 </body>
 </html>
