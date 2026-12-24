@@ -55,7 +55,7 @@ const p=$('#main [data-prnall]');if(p&&!$('#main [data-x=serah]'))p.insertAdjace
 new MutationObserver(pasang).observe($('#main'),{childList:true,subtree:true});
 
 /* DP masuk kas pada tanggal nota, sisanya saat unit diambil */
-const evOf=n=>{const x=info(n),tot=x.tot,dp=Math.min(Math.max(0,x.dp),Math.max(0,tot)),ev=[];if(dp>0)ev.push([n.tgl,dp,n.metode,'DP']);if(n.st==='Diambil'){const r=Math.max(0,tot-dp);if(r>0)ev.push([n.pick||n.done||n.tgl,r,x.lm||n.metode,dp?'Pelunasan':'Lunas'])}return ev};
+const evOf=n=>{const x=info(n),tot=x.tot,dp=Math.min(Math.max(0,x.dp),Math.max(0,tot)),ev=[];const BM=m=>m==='BELUM'?'CASH':m;if(dp>0)ev.push([n.tgl,dp,BM(n.metode),'DP']);if(n.st==='Diambil'){const r=Math.max(0,tot-dp);if(r>0)ev.push([n.pick||n.done||n.tgl,r,BM(x.lm||n.metode),dp?'Pelunasan':'Lunas'])}return ev};
 V.kas.carry=d=>{let c=+cfg().kasAwal||0;Object.values(S.data.notas).forEach(n=>evOf(n).forEach(v=>{if(v[0]<d&&v[2]!=='TF')c+=v[1]}));Object.values(S.data.keluar).forEach(k=>{if(k.tgl<d&&k.metode!=='TF')c-=+k.nom||0});return c};
 V.kas.calc=()=>{const d=kasD,amt=new Map(),lbl=new Map();let inC=0,inT=0;const ns=[];
 Object.values(S.data.notas).forEach(n=>evOf(n).forEach(v=>{if(v[0]!==d)return;if(!amt.has(n))ns.push(n);amt.set(n,(amt.get(n)||0)+v[1]);lbl.set(n,(lbl.get(n)?lbl.get(n)+' + ':'')+v[3]+' '+v[2]);v[2]==='TF'?inT+=v[1]:inC+=v[1]}));
@@ -66,14 +66,14 @@ const st0=setStatus;setStatus=(id,st)=>{const n=S.data.notas[id],x=n&&info(n);
 if(n&&st==='Dibatalkan'&&n.st!=='Dibatalkan'&&x.dp>0)return dialog(`<h3>Batalkan nota ${esc(n.no)}</h3><p>Pelanggan sudah membayar DP <b>${rp(x.dp)}</b>. Apa yang dilakukan dengan DP?</p><div class="grid"><button class="pri" data-b="r">Kembalikan DP ke pelanggan</button><button data-b="t">Tahan DP sebagai biaya cek / servis</button></div><p class="mut" style="font-size:.8rem">Kembalikan: DP dicatat sebagai pengeluaran. Tahan: DP jadi pendapatan toko (unit dianggap sudah diambil).</p>`,d=>d.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{d.close();
 if(b.dataset.b==='r'){st0(id,'Dibatalkan');const k=uid('k'),v={id:k,tgl:todayStr(),nom:x.dp,ket:'Refund DP nota '+n.no,metode:n.metode==='TF'?'TF':'CASH',cr:Date.now(),upd:Date.now()};S.data.keluar[k]=v;enqueue({t:'keluar',op:'put',id:k,v});onData()}
 else{const a=n.items[0]||{};n.items=[{...a,svc:'Biaya cek / DP ditahan',biaya:x.dp,merah:0,putih:0,dp:x.dp,sys:''}];n.ket=((n.ket||'')+' (batal, DP ditahan)').trim();n.st='Diambil';stampStatus(n);n.upd=Date.now();enqueue({t:'nota',op:'put',id,v:n});onData()}}));
-if(!(st==='Diambil'&&x.dp&&x.sisa))return st0(id,st);
-dialog(`<h3>Pelunasan ${rp(x.sisa)}</h3><p>Dibayar lewat apa?</p><div class="row"><button class="pri grow" data-l="CASH">CASH</button><button class="grow" data-l="TF">TF</button></div>`,d=>d.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{n.items[0].lm=b.dataset.l;d.close();st0(id,st)}))};
+if(!(st==='Diambil'&&x.sisa&&(x.dp||(n.metode==='BELUM'&&!x.lm)))||n.items[0]?.jual)return st0(id,st);
+dialog(`<h3>${x.dp?'Pelunasan':'Pembayaran'} ${rp(x.sisa)}</h3><p>Dibayar lewat apa?</p><div class="row"><button class="pri grow" data-l="CASH">CASH</button><button class="grow" data-l="TF">TF</button></div>`,d=>d.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{n.items[0].lm=b.dataset.l;d.close();st0(id,st)}))};
 
 const fill0=fillForm;fillForm=()=>{fill0();const k=$('#fKet');if(!k)return;
 if(!$('#fDp')){k.closest('.grid').insertAdjacentHTML('afterend',`<div class="grid g2" style="margin-top:.7rem"><div><label>DP / uang muka</label>${rpIn('id="fDp"')}</div><div><label>Kelengkapan & kondisi unit</label><input id="fKlk" maxlength="120" placeholder="mis. SIM, casing, layar retak"></div><div><label>Estimasi selesai</label><input type="date" id="fEst"></div><div><label>Foto kondisi unit (maks. 3)</label><input type="file" id="fFoto" accept="image/*" multiple><small class="mut" id="fFt"></small></div></div>`);$('#fEst').addEventListener('input',e=>form.est=e.target.value);$('#fFoto').addEventListener('change',upload);
 $('#fDp').addEventListener('input',e=>form.dp=rpNum(e.target.value));$('#fKlk').addEventListener('input',e=>form.klk=e.target.value)}
 $('#fDp').value=form.dp?(+form.dp).toLocaleString('id-ID'):'';$('#fKlk').value=form.klk||'';$('#fEst').value=form.est||'';$('#fFt').textContent=ids().length?ids().length+' foto tersimpan':''};
 let X=null;const eq=enqueue;enqueue=op=>{if(X&&op.t==='nota'&&op.v&&op.v.items?.[0])Object.assign(op.v.items[0],X);eq(op)};
-const sv=saveNota;saveNota=(p,w)=>{X={dp:rpNum($('#fDp')?.value||''),klk:($('#fKlk')?.value||'').trim(),est:$('#fEst')?.value||'',foto:form.foto||'',lm:form.lm||'',ret:S.data.notas[form.id]?.items?.[0]?.ret||''};try{sv(p,w)}finally{X=null}};
+const sv=saveNota;saveNota=(p,w)=>{if(form.metode==='BELUM'&&rpNum($('#fDp')?.value||'')>0)return toast('Pilih CASH atau TF untuk DP yang dibayar');X={dp:rpNum($('#fDp')?.value||''),klk:($('#fKlk')?.value||'').trim(),est:$('#fEst')?.value||'',foto:form.foto||'',lm:form.lm||'',ret:S.data.notas[form.id]?.items?.[0]?.ret||''};try{sv(p,w)}finally{X=null}};
 const ed=editNota;editNota=id=>{ed(id);const a=S.data.notas[id]?.items?.[0]||{};Object.assign(form,{dp:a.dp||0,klk:a.klk||'',est:a.est||'',foto:a.foto||'',lm:a.lm||''});fillForm()};
 if($("#fKet"))fillForm()})();

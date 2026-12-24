@@ -366,7 +366,7 @@ function pctOf(t){const c=cfg(),x=(c.teknisi||[]).find(z=>z.n===t);return x?+x.p
 function calcItem(it,useStored){const c=cfg(),b=+it.biaya||0,m=+it.merah||0,p=+it.putih||0,laba=b-m-(c.putihKurangi?p:0);
  const pct=useStored&&it.pct!=null?+it.pct:((it.pct0!=null&&it.tek0===it.tek)?+it.pct0:pctOf(it.tek));const kom=laba*pct/100;return{b,m,p,laba,pct,kom,clean:laba-kom}}
 /* Pendapatan diakui saat unit DIAMBIL, pada tanggal diambil. DP tetap masuk laci pada tanggal nota (lihat Tutup Kas). */
-const isJual=n=>(n.items||[]).some(i=>i&&i.jual),rdN=n=>n.pick||n.done||n.tgl,totN=n=>(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0),dpN=n=>Math.min(Math.max(0,+((n.items||[])[0]||{}).dp||0),Math.max(0,totN(n)));
+const PM=m=>m==='BELUM'?'Belum bayar':(m||''),isJual=n=>(n.items||[]).some(i=>i&&i.jual),rdN=n=>n.pick||n.done||n.tgl,totN=n=>(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0),dpN=n=>Math.min(Math.max(0,+((n.items||[])[0]||{}).dp||0),Math.max(0,totN(n)));
 function monthData(ym){const notas=Object.values(S.data.notas).filter(n=>n.st==='Diambil'&&rdN(n).startsWith(ym)),keluar=Object.values(S.data.keluar).filter(k=>k.tgl.startsWith(ym));return{notas,keluar}}
 function buildRows(notas,keluar){const days={},out=[];let no=0;const slot=t=>days[t]||(days[t]={n:[],k:[]});
  notas.forEach(n=>slot(rdN(n)).n.push(n));keluar.forEach(k=>slot(k.tgl).k.push(k));
@@ -391,7 +391,7 @@ const fmtLong=t=>{const d=new Date(t+'T00:00:00');if(isNaN(d))return'';const b=B
 const addD=(t,n)=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()+n);return`${d.getFullYear()}-${z2(d.getMonth()+1)}-${z2(d.getDate())}`};
 function genNo(tgl){const base=tgl.replace(/-/g,''),all=Object.values(S.data.notas),used=new Set(all.map(n=>n.no));let i=all.filter(n=>n.tgl===tgl).length+1,no;do{no=base+'-'+String(i).padStart(3,'0');i++}while(used.has(no));return no}
 let form=null,focusIdx=0;
-function newForm(keep){const tgl=keep?.tgl||todayStr();return{id:'',no:genNo(tgl),c:'',tgl,nama:'',hp:'',metode:keep?.metode||'CASH',ket:'',st:cfg().statusAwal,war:cfg().garansi,rw:0,disc:0,ret:0,klaim:0,done:'',pick:'',items:[newItem(keep?.tek)]}}
+function newForm(keep){const tgl=keep?.tgl||todayStr();return{id:'',no:genNo(tgl),c:'',tgl,nama:'',hp:'',metode:keep?.metode||'BELUM',ket:'',st:cfg().statusAwal,war:cfg().garansi,rw:0,disc:0,ret:0,klaim:0,done:'',pick:'',items:[newItem(keep?.tek)]}}
 function newItem(tek){return{tipe:'',svc:'',biaya:'',merah:'',putih:'',tek:tek||LS.get('kp_tek','')||cfg().teknisi[0]?.n||'',stokId:'',qty:0}}
 const optTek=sel=>cfg().teknisi.map(t=>`<option ${t.n===sel?'selected':''}>${esc(t.n)}</option>`).join('');
 function itemsHTML(){return`<div class="it it-head"><div>Tipe HP / Model</div><div>Kerusakan / Layanan</div><div>Biaya service</div><div>Nota merah (modal)</div><div>Nota putih (cash)</div><div>Teknisi</div><div></div></div>`+
@@ -453,7 +453,7 @@ function pickStok(){
 function nowListHTML(){const day=form?.tgl||todayStr(),l=Object.values(S.data.notas).filter(n=>n.tgl===day).sort((a,b)=>b.cr-a.cr);
  return `<h3>Nota ${fmtTgl(day)} <span class="badge">${l.length}</span></h3>`+(l.length?`<div class="nl">`+l.map(n=>{const t=n.items.reduce((s,i)=>s+(+i.biaya||0),0);
   return `<div class="ni"><div class="ni-top"><span class="ni-no">${esc(n.no)}</span><span class="st ${stCls(n.st)}">${esc(stLbl(n.st))}</span><span class="sp"></span><b>${rp(t)}</b></div>
-  <div class="ni-mid"><b>${esc(n.nama||'(tanpa nama)')}</b> <span class="mut">• ${esc(n.metode)}</span><br><small class="mut">${n.items.map(i=>esc((i.tipe+' '+i.svc).trim())).join(' • ')}</small></div>
+  <div class="ni-mid"><b>${esc(n.nama||'(tanpa nama)')}</b> <span class="mut">• ${esc(PM(n.metode))}</span><br><small class="mut">${n.items.map(i=>esc((i.tipe+' '+i.svc).trim())).join(' • ')}</small></div>
   <div class="ni-act"><button class="sm" data-act="waNota" data-id="${n.id}">WA</button><button class="sm" data-act="print" data-id="${n.id}">Cetak</button><button class="sm" data-act="edit" data-id="${n.id}">Edit</button><button class="sm bad" data-act="del" data-id="${n.id}">Hapus</button></div></div>`}).join('')+`</div>`:'<p class="mut">Belum ada nota pada tanggal ini.</p>')}
 const V={};
 V.kasir={render(){
@@ -462,7 +462,7 @@ V.kasir={render(){
   <div class="kf-head"><div><div class="kf-t" id="kTitle">Nota Baru</div><div class="mut" style="font-size:.85rem">Isi data pelanggan, unit, dan layanan</div></div><span class="sp"></span><button class="sm hide" id="kCancel" data-act="cancel">Batal edit</button><div class="kf-no"><small>No. Nota</small><b id="fNo">—</b></div></div>
   <section class="ks"><h4><i>1</i>Pelanggan</h4><div class="grid g3"><div><label>Tanggal</label><input type="date" id="fTgl"></div><div><label>Nama / No user</label><input id="fNama" list="dlCust" autocomplete="off" placeholder="Nama pelanggan (opsional)"></div><div><label>No WA pelanggan</label><input id="fHp" type="tel" inputmode="tel" placeholder="08… untuk kabar & lacak"></div></div><div class="row" style="margin-top:.5rem"><button class="sm" type="button" id="fKon">📇 Ambil dari kontak HP</button><span class="mut" style="font-size:.78rem">atau ketik nama: pelanggan lama terisi otomatis</span></div></section>
   <section class="ks"><h4><i>2</i>Unit & layanan<span class="sp"></span><button class="sm" data-act="kat">📋 Katalog</button><button class="sm" data-act="pick">📦 Dari stok</button></h4><div class="chips" id="quick" style="margin-bottom:.7rem"></div><div id="items"></div><button class="dash" data-act="addItem">＋ Tambah item</button></section>
-  <section class="ks"><h4><i>3</i>Pembayaran & status</h4><div class="grid g3"><div><label>Metode bayar</label><div class="seg" id="fMet"><button data-m="CASH" type="button">CASH</button><button data-m="TF" type="button">TF</button></div></div>
+  <section class="ks"><h4><i>3</i>Pembayaran & status</h4><div class="grid g3"><div><label>Metode bayar</label><div class="seg" id="fMet"><button data-m="BELUM" type="button">Belum bayar</button><button data-m="CASH" type="button">CASH</button><button data-m="TF" type="button">TF</button></div><small class="mut">Unit baru ditinggal tanpa harga/DP: biarkan <b>Belum bayar</b>. Cara bayar ditanya saat unit diambil.</small></div>
    <div><label>Status unit</label><select id="fSt">${stOpt()}</select></div><div><label>Garansi (hari)</label><input id="fWar" type="number" min="0" inputmode="numeric"></div></div>
    <div class="grid g2" style="margin-top:.7rem"><div><label>Keterangan</label><input id="fKet" placeholder="mis. DIRGA NOTA"></div><label class="chk"><input type="checkbox" id="fRw"> Tandai rework / komplain</label></div>
    <div class="grid g3" style="margin-top:.7rem"><div><label>Diskon (potongan harga)</label>${rpIn('id="fDisc"')}</div><div><label>Retur / refund ke pelanggan</label>${rpIn('id="fRet"')}</div><label class="chk"><input type="checkbox" id="fKlaim"> Klaim garansi (tanpa biaya)</label></div></section>
@@ -523,7 +523,7 @@ function escposNota(n,test){
  if(test){ln('TES CETAK BLUETOOTH');ln('Lebar kertas: '+(c.kertas==='80'?'80mm (48 kolom)':'58mm (32 kolom)'));ln('0123456789012345678901234567890123456789'.slice(0,W));ln(lr('Kiri','Kanan'));sep()}
  else{
   const tot=(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0);
-  ln(lr('No',n.no));ln(lr('Tanggal',fmtTgl(n.tgl)));if(n.nama)ln(lr('Pelanggan',String(n.nama).slice(0,W-10)));ln(lr('Bayar',n.metode));sep();
+  ln(lr('No',n.no));ln(lr('Tanggal',fmtTgl(n.tgl)));if(n.nama)ln(lr('Pelanggan',String(n.nama).slice(0,W-10)));ln(lr('Bayar',PM(n.metode)));sep();
   (n.items||[]).forEach(i=>{if(i.tipe)wrap(i.tipe,W).forEach(ln);ln(lr('  '+String(i.svc||'').slice(0,W-16),rp(i.biaya)))});sep();
   bold(1);ln(lr('TOTAL',rp(tot)));bold(0);
   if(n.war)ln('Garansi '+n.war+' hari');
@@ -561,7 +561,7 @@ function printNotaBrowser(n){if(!n)return;const c=cfg(),w=c.kertas==='A5'?'148mm
  const qr=lk&&window.qrSvg?`<div style="text-align:center;margin-top:6px">${qrSvg(lk,c.kertas==='A5'?120:100)}<div>Scan untuk lacak status unit</div></div>`:'';
  printHtml(`<html><head><meta charset="utf-8"><title>Nota ${esc(n.no)}</title><style>@page{margin:4mm}body{font:${c.kertas==='A5'?'13px':'11px'}/1.35 monospace;width:${w};margin:0 auto;color:#000}h1{font-size:1.3em;text-align:center;margin:0}p{margin:0;text-align:center}hr{border:0;border-top:1px dashed #000;margin:5px 0}table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:1px 0}.r{text-align:right}.b{font-weight:700}</style></head><body>
  <h1>${esc(c.toko)}</h1>${c.alamat?`<p>${esc(c.alamat)}</p>`:''}${c.telp?`<p>Telp/WA: ${esc(c.telp)}</p>`:''}<hr>
- <table><tr><td>No</td><td class="r">${esc(n.no)}</td></tr><tr><td>Tanggal</td><td class="r">${fmtTgl(n.tgl)}</td></tr>${n.nama?`<tr><td>Pelanggan</td><td class="r">${esc(n.nama)}</td></tr>`:''}<tr><td>Bayar</td><td class="r">${esc(n.metode)}</td></tr></table><hr>
+ <table><tr><td>No</td><td class="r">${esc(n.no)}</td></tr><tr><td>Tanggal</td><td class="r">${fmtTgl(n.tgl)}</td></tr>${n.nama?`<tr><td>Pelanggan</td><td class="r">${esc(n.nama)}</td></tr>`:''}<tr><td>Bayar</td><td class="r">${esc(PM(n.metode))}</td></tr></table><hr>
  <table>${n.items.map(i=>`<tr><td>${esc(i.tipe)}<br>&nbsp;${esc(i.svc)}</td><td class="r">${rp(i.biaya)}</td></tr>`).join('')}</table><hr>
  <table><tr class="b"><td>TOTAL</td><td class="r">${rp(tot)}</td></tr></table>${n.ket?`<p>${esc(n.ket)}</p>`:''}${n.war>0?`<p>Garansi ${n.war} hari</p>`:''}${qr}<hr><p>${esc(c.footer)}</p></body></html>`)}
 
@@ -622,7 +622,7 @@ V.kas={render(){kasD=kasD||todayStr();
   <div class="grid g3" style="margin:1rem 0"><div><label>Kas awal di laci</label>${rpIn('id="kaA"',sv.awal)}</div><div><label>Seharusnya di laci</label><div class="utile" style="padding:.55rem .8rem"><b style="font-size:1.2rem">${rp(exp)}</b></div></div><div><label>Uang fisik di laci (hitung sendiri)</label>${rpIn('id="kaF"',sv.fisik)}</div></div>
   <div id="kaS" class="${has?(sel===0?'st d':'late'):'mut'}" style="font-weight:700;margin-bottom:.8rem">${has?(sel===0?'✓ Kas cocok':sel<0?`Kurang ${rp(-sel)}`:`Lebih ${rp(sel)}`):'Isi uang fisik untuk melihat selisih'}</div>
   <div class="row" style="margin-bottom:.8rem"><button class="sm" id="kaP">Cetak ringkasan</button><button class="sm" id="kaW">Kirim ringkasan ke WA saya</button></div>
-  <h3 style="margin:.4rem 0">Nota</h3><table class="tl"><tbody>${ns.map(n=>`<tr><td><b>${esc(n.no)}</b> <span class="mut">${esc(n.nama||'-')}</span></td><td>${esc(K.lbl?K.lbl(n):n.metode)}</td><td class="n">${rp(tot(n))}</td></tr>`).join('')||'<tr><td class="mut">Belum ada transaksi nota hari ini.</td></tr>'}</tbody></table>
+  <h3 style="margin:.4rem 0">Nota</h3><table class="tl"><tbody>${ns.map(n=>`<tr><td><b>${esc(n.no)}</b> <span class="mut">${esc(n.nama||'-')}</span></td><td>${esc(K.lbl?K.lbl(n):PM(n.metode))}</td><td class="n">${rp(tot(n))}</td></tr>`).join('')||'<tr><td class="mut">Belum ada transaksi nota hari ini.</td></tr>'}</tbody></table>
   <h3 style="margin:1rem 0 .4rem">Pengeluaran</h3><table class="tl"><tbody>${ks.map(k=>`<tr><td>${esc(k.ket||'-')}</td><td>${esc(k.metode)}</td><td class="n">${rp(k.nom)}</td></tr>`).join('')||'<tr><td class="mut">Tidak ada pengeluaran.</td></tr>'}</tbody></table>
   <p class="mut" style="font-size:.78rem;margin:.8rem 0 0">Masuk laci = DP (tanggal nota) + pelunasan (tanggal unit diambil). Nota tanpa DP baru masuk saat diambil. Kas awal otomatis dari saldo hari sebelumnya, bisa diubah manual. Hutang, piutang, dan kasbon tidak termasuk.</p>`;
   const save=()=>{const aw=rpNum($('#kaA').value);LS.set('kp_kas_'+S.sess.member.email+'_'+kasD,{awal:aw,man:aw!==V.kas.carry(kasD),fisik:$('#kaF').value===''?null:rpNum($('#kaF').value)});
