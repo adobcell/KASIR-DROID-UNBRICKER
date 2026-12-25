@@ -10,49 +10,67 @@ const plusHari=(t,h)=>{const d=new Date(t+'T12:00');d.setDate(d.getDate()+h);ret
 const isServis=n=>n&&Array.isArray(n.items)&&!(n.items[0]||{}).jual;
 
 async function gambarServis(n){
- const c=cfg(),a0=(n.items||[])[0]||{},its=(n.items||[]).filter(i=>!i.sys&&(i.svc||i.biaya)),sys=(n.items||[]).filter(i=>i.sys==='disc'||i.sys==='ret'),
-  tot=(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0),dp=Math.min(Math.max(0,+a0.dp||0),Math.max(0,tot)),sisa=Math.max(0,tot-dp),st=n.st||'Diterima',
-  lk=lacakLink(n),unit=[...new Set((n.items||[]).map(i=>i.tipe).filter(Boolean))].join(' / ')||'-';
- const logo=await loadImg(c.logo),ttd=await loadImg(window.TTD&&TTD.mine?TTD.mine():'');
+ const c=cfg(),X=window.NOTAX||{},a0=(n.items||[])[0]||{},st=n.st||'Diterima',tot=(n.items||[]).reduce((q,i)=>q+(+i.biaya||0),0),
+  dp=Math.min(Math.max(0,+a0.dp||0),Math.max(0,tot)),sisa=Math.max(0,tot-dp),lk=lacakLink(n),tek=a0.tek||'',
+  unit=[...new Set((n.items||[]).map(i=>i.tipe).filter(Boolean))].join(' / ')||'-',
+  cara=m=>m==='TF'?'Transfer / QRIS':m==='CASH'?'Tunai':'';
+ const logo=await loadImg(c.logo),ttdP=await loadImg(window.TTD&&TTD.mine?TTD.mine():''),ttdC=await loadImg(a0.ttd||'');
  let qr=null;if(lk&&window.qrSvg){try{qr=await loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(qrSvg(lk,240)))}catch{}}
- const m=document.createElement('canvas').getContext('2d');m.font='28px '+F;
- const rows=[...its.map(i=>({n:wrapTxt(m,((i.tipe?i.tipe+' - ':'')+(i.svc||'')).trim(),620),j:nf(+i.biaya||0)})),...sys.map(i=>({n:wrapTxt(m,i.sys==='disc'?'Diskon':'Pengembalian',620),j:nf(+i.biaya||0)}))];
- const rowH=r=>Math.max(1,r.n.length)*34+8;
- const alamat=wrapTxt(m,c.alamat||'',380),headH=Math.max(190,70+alamat.length*34+(c.telp?40:0)+30);
- const info=[n.ket&&('Keterangan: '+n.ket),a0.klk&&('Kelengkapan: '+a0.klk),a0.est&&!['Selesai','Diambil','Dibatalkan'].includes(st)&&('Estimasi selesai: '+tg(a0.est)),+n.war>0&&(st==='Diambil'?('Garansi '+n.war+' hari, berlaku sampai '+tg(plusHari(n.pick||n.done||n.tgl,+n.war))):('Garansi '+n.war+' hari sejak unit diambil'))].filter(Boolean).flatMap(t=>wrapTxt(m,t,W-2*P));
- const H=headH+120+rows.reduce((q,r)=>q+rowH(r),0)+60+(dp?150:0)+190+info.length*36+(qr?290:0)+520;
- const cv=document.createElement('canvas');cv.width=W;cv.height=Math.ceil(H);const g=cv.getContext('2d');
- g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textBaseline='alphabetic';
- let x0=P,y=P;
- if(logo){const s=110/Math.max(logo.width,logo.height);g.drawImage(logo,P,y,logo.width*s,logo.height*s);x0=P+logo.width*s+22}
- g.font='bold 42px '+F;const tk=wrapTxt(g,c.toko||'',360).slice(0,2);tk.forEach((t,k)=>g.fillText(t,x0,y+42+k*46));
- let yy=y+42+(tk.length-1)*46+44;g.font='28px '+F;alamat.forEach(t=>{g.fillText(t,x0,yy);yy+=34});if(c.telp)g.fillText(c.telp,x0,yy+6);
- g.fillText('Tanggal masuk:',600,y+30);g.textAlign='right';g.fillText(tg(n.tgl),W-P,y+66);g.textAlign='left';
- let ry=y+112;g.fillText('Pelanggan',600,ry);ry+=40;g.font='bold 28px '+F;if(n.nama){g.fillText(n.nama,600,ry);ry+=40}g.font='28px '+F;if(n.hp){g.fillText(maskHp(n.hp),600,ry);ry+=40}
- g.fillText('No: '+n.no,600,ry);
- let ty=Math.max(headH,ry+30)+10;
- g.fillStyle='#111';g.fillRect(P,ty,W-2*P,3);ty+=46;g.font='bold 28px '+F;
- g.fillText('UNIT: '+unit,P,ty);ty+=24;g.fillRect(P,ty,W-2*P,3);ty+=44;g.font='28px '+F;
- g.fillText('LAYANAN',P,ty-8+0);g.textAlign='right';g.fillText('BIAYA',W-P,ty-8);g.textAlign='left';ty+=14;g.fillStyle='#ddd';g.fillRect(P,ty,W-2*P,2);g.fillStyle='#111';ty+=40;
- rows.forEach(r=>{r.n.forEach((t,j)=>g.fillText(t,P,ty+j*34));g.textAlign='right';g.fillText(r.j,W-P,ty);g.textAlign='left';const h=rowH(r);g.fillStyle='#ddd';g.fillRect(P,ty+h-24,W-2*P,2);g.fillStyle='#111';ty+=h});
- g.fillRect(P,ty-18,W-2*P,3);ty+=40;
- const lx=560,rx=W-P-10;
- g.font='bold 36px '+F;g.fillText('TOTAL',lx,ty+4);g.textAlign='right';g.fillText(nf(tot),rx,ty+4);g.textAlign='left';ty+=56;
- g.font='28px '+F;const L=(a,b,bold)=>{g.font=(bold?'bold 30px ':'28px ')+F;g.fillText(a,lx,ty);g.textAlign='right';g.fillText(b,rx,ty);g.textAlign='left';ty+=bold?54:46};
- const cara=m=>m==='TF'?'Transfer / QRIS':m==='CASH'?'Tunai':'';
- if(st==='Diambil'){L('Metode bayar',cara(a0.lm||n.metode)||'Tunai');if(dp){L('DP dibayar',nf(dp));L('Pelunasan',nf(sisa))}L('STATUS','LUNAS',1)}
- else if(dp){L('Metode bayar (DP)',cara(n.metode)||'Tunai');L('DP dibayar',nf(dp));if(st==='Dibatalkan')L('STATUS','DIBATALKAN',1);else L('SISA',nf(sisa),1)}
- else if(st==='Dibatalkan'){L('STATUS','DIBATALKAN',1)}
- else{L('Metode bayar','Belum bayar');L('SISA TAGIHAN',nf(tot),1)}
- const rf=(window.GRF?GRF.of(n):[]),rft=rf.reduce((q,k)=>q+(+k.nom||0),0);
- if(rft>0){L('Refund garansi',' - '+nf(rft));L('PEMBAYARAN BERSIH',nf(Math.max(0,(st==='Diambil'?tot:dp)-rft)),1)}
- g.font='bold 28px '+F;g.fillText('Status: '+(typeof stLbl==='function'?stLbl(st):st),P,ty);ty+=50;g.font='26px '+F;
- info.forEach(t=>{g.fillText(t,P,ty);ty+=36});
- if(qr){ty+=20;g.drawImage(qr,P,ty,230,230);g.font='26px '+F;wrapTxt(g,'Scan QR untuk melacak status unit Anda kapan saja.',W-2*P-270).forEach((t,k)=>g.fillText(t,P+260,ty+110+k*34));ty+=260}
- ty+=40;g.font='28px '+F;g.textAlign='center';g.fillText('Pelanggan',200,ty);g.fillText('Hormat Kami',W-200,ty);
- if(ttd){const s=Math.min(190/ttd.width,90/ttd.height);g.drawImage(ttd,W-200-ttd.width*s/2,ty+14,ttd.width*s,ttd.height*s)}
- ty+=120;g.font='24px '+F;g.fillText(String(c.footer||'').trim()||'*** Terima kasih ***',W/2,ty);
- const fin=document.createElement('canvas');fin.width=W;fin.height=Math.ceil(ty+50);fin.getContext('2d').drawImage(cv,0,0);
+ const qpay=(window.QRIS&&QRIS.tampil&&QRIS.tampil(n))?await loadImg(c.qrisW||c.qris):null;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=4600;const g=cv.getContext('2d');
+ const AC='#0f766e',INK='#111827',MUT='#6b7280',LN='#e5e7eb',BG='#f0fdfa',PX=40,IW=W-2*PX;
+ const f=(sz,b)=>g.font=(b?'bold ':'')+sz+'px '+F;
+ const rr=(x,y,w,h,r,fill,stroke)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=2;g.stroke()}};
+ const txt=(t,x,y,col,al)=>{g.fillStyle=col||INK;g.textAlign=al||'left';g.fillText(t,x,y);g.textAlign='left'};
+ const lines=(t,w)=>{const o=wrapTxt(g,t,w);return o.length?o:['']};
+ g.fillStyle='#fff';g.fillRect(0,0,W,4600);
+ /* kepala toko */
+ f(26);const al=lines((c.alamat||'')+(c.telp?'\nTelp/WA: '+c.telp:''),logo?IW-170:IW-20);
+ f(46,1);const tk=lines(c.toko||'',logo?IW-170:IW-20).slice(0,2);
+ const hh=Math.max(logo?190:150,48+tk.length*54+al.length*34+40);
+ g.fillStyle=AC;g.fillRect(0,0,W,hh);
+ let tx=PX+10;if(logo){rr(PX,(hh-130)/2,130,130,22,'#fff');const s=106/Math.max(logo.width,logo.height);g.drawImage(logo,PX+(130-logo.width*s)/2,(hh-130)/2+(130-logo.height*s)/2,logo.width*s,logo.height*s);tx=PX+160}
+ let y=(hh-(tk.length*54+al.length*34))/2+40;f(46,1);tk.forEach(t=>{txt(t,tx,y,'#fff');y+=54});y-=8;f(26);al.forEach(t=>{txt(t,tx,y,'#d1fae5');y+=34});
+ y=hh+54;
+ /* judul */
+ f(34,1);txt('NOTA SERVIS',PX,y,AC);f(34,1);txt(n.no,W-PX,y,INK,'right');y+=22;g.fillStyle=LN;g.fillRect(PX,y,IW,3);y+=24;
+ /* data pelanggan dan unit */
+ const bayar=st==='Diambil'?(cara(a0.lm||n.metode)||'Tunai'):dp?(cara(n.metode)||'Tunai')+' (DP)':st==='Dibatalkan'?'':'Belum bayar';
+ const rows=(X.rowsN?X.rowsN(n).filter(r=>r[0]!=='Bayar'):[['Tanggal',tg(n.tgl)],['Nama',n.nama||'-'],['HP',unit]]);
+ rows.push(['Status',typeof stLbl==='function'?stLbl(st):st]);if(bayar)rows.push(['Bayar',bayar]);
+ rows.forEach(([k,v])=>{f(27);txt(k,PX,y+27,MUT);f(28,k==='Status'||k==='Nama');const L=lines(String(v),IW-230);L.forEach((t,m)=>txt(t,PX+230,y+27+m*34,INK));y+=Math.max(1,L.length)*34+10});
+ y+=24;
+ /* rincian layanan */
+ f(26,1);txt('RINCIAN LAYANAN',PX,y+26,AC);y+=40;g.fillStyle=AC;g.fillRect(PX,y,IW,3);y+=12;
+ (n.items||[]).filter(i=>i.svc||i.tipe||i.biaya).forEach(i=>{f(28);const L=lines(String(i.svc||i.tipe),IW-260);L.forEach((t,m)=>txt(t,PX,y+34+m*34,INK));txt('Rp '+nf(+i.biaya||0),W-PX,y+34,INK,'right');y+=Math.max(1,L.length)*34+22;g.fillStyle=LN;g.fillRect(PX,y-8,IW,2)});
+ y+=26;
+ /* total */
+ const bx=W-PX-540;const T=(a,b,big,col)=>{f(big===2?30:big?34:28,big);txt(a,bx,y+(big?10:0),col||INK);txt(b,W-PX,y+(big?10:0),col||INK,'right');y+=big?64:46};
+ T('TOTAL','Rp '+nf(tot),1,AC);
+ if(st==='Diambil'){if(dp){T('DP dibayar','Rp '+nf(dp));T('Pelunasan','Rp '+nf(sisa))}T('STATUS','LUNAS',1)}
+ else if(dp){T('DP dibayar','Rp '+nf(dp));if(st==='Dibatalkan')T('STATUS','DIBATALKAN',1);else T('SISA','Rp '+nf(sisa),1,'#b45309')}
+ else if(st==='Dibatalkan')T('STATUS','DIBATALKAN',1);
+ else T('SISA TAGIHAN','Rp '+nf(tot),1,'#b45309');
+ const rf=window.GRF?GRF.of(n):[],rft=rf.reduce((q,k)=>q+(+k.nom||0),0);
+ if(rft>0){T('Refund garansi','- Rp '+nf(rft));T('Pembayaran bersih','Rp '+nf(Math.max(0,(st==='Diambil'?tot:dp)-rft)),2)}
+ y+=10;
+ /* QR bayar */
+ if(qpay){const mw=qpay.width>qpay.height*1.3?560:380,s=Math.min(mw/qpay.width,520/qpay.height),w=qpay.width*s,h=qpay.height*s;f(27,1);txt('Scan QR untuk bayar'+(dp?' (sisa)':''),W/2,y+27,INK,'center');y+=44;rr(W/2-w/2-14,y-6,w+28,h+28,18,'#fff',LN);g.drawImage(qpay,W/2-w/2,y+8,w,h);y+=h+60}
+ /* garansi */
+ if(+n.war>0){const awal=n.pick||n.done||n.tgl,t1='Garansi '+n.war+' hari',t2=st==='Diambil'?'Berlaku sampai '+tg(plusHari(awal,+n.war)):'Dihitung sejak unit diambil';rr(PX,y,IW,100,18,BG,'#99f6e4');f(32,1);txt(t1,PX+28,y+44,AC);f(27);txt(t2,PX+28,y+82,INK);y+=100+34}
+ /* ketentuan */
+ f(26,1);txt('KETENTUAN',PX,y+26,AC);y+=40;g.fillStyle=LN;g.fillRect(PX,y,IW,2);y+=14;f(25);
+ const ket=['1. Bawa nota ini saat mengambil unit.','2. '+(X.SYARAT||'Mohon ambil unit (selesai/batal) paling lambat 30 hari sejak kami kabari. Toko bukan tempat penitipan; lewat 30 hari, unit di luar tanggung jawab kami. Terima kasih.')];if(String(c.footer||'').trim())ket.push(String(c.footer).trim());
+ ket.forEach(t=>lines(t,IW).forEach(l=>{txt(l,PX,y+28,'#374151');y+=33}));y+=30;
+ /* tanda tangan */
+ f(27);txt('Pelanggan',PX+IW*0.25,y+27,INK,'center');txt('Petugas',PX+IW*0.75,y+27,INK,'center');y+=40;
+ const sg=(im,cx)=>{if(im){const s=Math.min(260/im.width,110/im.height);g.drawImage(im,cx-im.width*s/2,y+4,im.width*s,im.height*s)}};sg(ttdC,PX+IW*0.25);sg(ttdP,PX+IW*0.75);y+=130;
+ g.fillStyle='#9ca3af';g.fillRect(PX+IW*0.25-130,y,260,2);g.fillRect(PX+IW*0.75-130,y,260,2);y+=34;f(25);
+ txt('('+(ttdC&&n.nama?String(n.nama).slice(0,18):'..................')+')',PX+IW*0.25,y,MUT,'center');txt('('+(ttdP&&tek?String(tek).slice(0,18):'..................')+')',PX+IW*0.75,y,MUT,'center');y+=60;
+ /* QR lacak */
+ if(qr){g.fillStyle=LN;g.fillRect(PX,y,IW,2);y+=30;g.drawImage(qr,W/2-110,y,220,220);y+=250;f(26);txt('Scan untuk lacak status unit',W/2,y,INK,'center');y+=50}
+ f(24);txt(String(c.toko||''),W/2,y+8,MUT,'center');y+=40;
+ const fin=document.createElement('canvas');fin.width=W;fin.height=Math.ceil(y);fin.getContext('2d').drawImage(cv,0,0);
  return new Promise(r=>fin.toBlob(b=>r(b),'image/png'))}
 
 async function tampil(n,langsung){
