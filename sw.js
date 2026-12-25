@@ -1,5 +1,5 @@
-const CACHE_NAME='droid-kasir-v46';
-const FILES=['./','./index.html','./lacak.html','./config.js','./qr.js','./mobile.css','./mobile.js','./nota.js','./peran.js','./fitur.js','./ttd.js','./qris.js','./tema.js','./jual.js','./katalog.js','./beli.js','./wa.js','./approle.js','./update.js','./demo.html','./demo.js','./tertib.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png'];
+const CACHE_NAME='droid-kasir-v47';
+const FILES=['./','./index.html','./lacak.html','./config.js','./qr.js','./mobile.css','./mobile.js','./nota.js','./peran.js','./fitur.js','./ttd.js','./qris.js','./tema.js','./jual.js','./katalog.js','./beli.js','./wa.js','./approle.js','./update.js','./notagbr.js','./demo.html','./demo.js','./tertib.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-192.png','./icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE_NAME).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
