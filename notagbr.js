@@ -6,6 +6,7 @@ const tg=t=>{const d=new Date(t+'T12:00');return isNaN(d)?(t||''):d.toLocaleDate
 const maskHp=h=>{let d=normWa(h);if(!d)return'';if(d.startsWith('62'))d='0'+d.slice(2);return d.length<8?'****':d.slice(0,4)+'****'+d.slice(-3)};
 const loadImg=u=>new Promise(r=>{if(!u)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
 function wrapTxt(g,t,w){const out=[];String(t||'').split('\n').forEach(p=>{let cur='';p.split(' ').forEach(wd=>{const x=cur?cur+' '+wd:wd;if(g.measureText(x).width>w&&cur){out.push(cur);cur=wd}else cur=x});out.push(cur)});return out}
+const plusHari=(t,h)=>{const d=new Date(t+'T12:00');d.setDate(d.getDate()+h);return d.toLocaleDateString('sv')};
 const isServis=n=>n&&Array.isArray(n.items)&&!(n.items[0]||{}).jual;
 
 async function gambarServis(n){
@@ -18,8 +19,8 @@ async function gambarServis(n){
  const rows=[...its.map(i=>({n:wrapTxt(m,((i.tipe?i.tipe+' - ':'')+(i.svc||'')).trim(),620),j:nf(+i.biaya||0)})),...sys.map(i=>({n:wrapTxt(m,i.sys==='disc'?'Diskon':'Pengembalian',620),j:nf(+i.biaya||0)}))];
  const rowH=r=>Math.max(1,r.n.length)*34+8;
  const alamat=wrapTxt(m,c.alamat||'',380),headH=Math.max(190,70+alamat.length*34+(c.telp?40:0)+30);
- const info=[n.ket&&('Keterangan: '+n.ket),a0.klk&&('Kelengkapan: '+a0.klk),a0.est&&!['Selesai','Diambil','Dibatalkan'].includes(st)&&('Estimasi selesai: '+tg(a0.est)),+n.war>0&&('Garansi '+n.war+' hari sejak unit diambil')].filter(Boolean).flatMap(t=>wrapTxt(m,t,W-2*P));
- const H=headH+120+rows.reduce((q,r)=>q+rowH(r),0)+60+(dp?100:0)+90+info.length*36+(qr?290:0)+520;
+ const info=[n.ket&&('Keterangan: '+n.ket),a0.klk&&('Kelengkapan: '+a0.klk),a0.est&&!['Selesai','Diambil','Dibatalkan'].includes(st)&&('Estimasi selesai: '+tg(a0.est)),+n.war>0&&(st==='Diambil'?('Garansi '+n.war+' hari, berlaku sampai '+tg(plusHari(n.pick||n.done||n.tgl,+n.war))):('Garansi '+n.war+' hari sejak unit diambil'))].filter(Boolean).flatMap(t=>wrapTxt(m,t,W-2*P));
+ const H=headH+120+rows.reduce((q,r)=>q+rowH(r),0)+60+(dp?150:0)+190+info.length*36+(qr?290:0)+520;
  const cv=document.createElement('canvas');cv.width=W;cv.height=Math.ceil(H);const g=cv.getContext('2d');
  g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#111';g.textBaseline='alphabetic';
  let x0=P,y=P;
@@ -37,8 +38,14 @@ async function gambarServis(n){
  g.fillRect(P,ty-18,W-2*P,3);ty+=40;
  const lx=560,rx=W-P-10;
  g.font='bold 36px '+F;g.fillText('TOTAL',lx,ty+4);g.textAlign='right';g.fillText(nf(tot),rx,ty+4);g.textAlign='left';ty+=56;
- g.font='28px '+F;g.fillText('Metode bayar',lx,ty);g.textAlign='right';g.fillText(n.metode==='TF'?'Transfer / QRIS':n.metode==='CASH'?'Tunai':'Belum bayar',rx,ty);g.textAlign='left';ty+=46;
- if(dp){g.fillText('DP dibayar',lx,ty);g.textAlign='right';g.fillText(nf(dp),rx,ty);g.textAlign='left';ty+=46;g.font='bold 30px '+F;g.fillText('SISA',lx,ty);g.textAlign='right';g.fillText(nf(sisa),rx,ty);g.textAlign='left';ty+=54;g.font='28px '+F}
+ g.font='28px '+F;const L=(a,b,bold)=>{g.font=(bold?'bold 30px ':'28px ')+F;g.fillText(a,lx,ty);g.textAlign='right';g.fillText(b,rx,ty);g.textAlign='left';ty+=bold?54:46};
+ const cara=m=>m==='TF'?'Transfer / QRIS':m==='CASH'?'Tunai':'';
+ if(st==='Diambil'){L('Metode bayar',cara(a0.lm||n.metode)||'Tunai');if(dp){L('DP dibayar',nf(dp));L('Pelunasan',nf(sisa))}L('STATUS','LUNAS',1)}
+ else if(dp){L('Metode bayar (DP)',cara(n.metode)||'Tunai');L('DP dibayar',nf(dp));if(st==='Dibatalkan')L('STATUS','DIBATALKAN',1);else L('SISA',nf(sisa),1)}
+ else if(st==='Dibatalkan'){L('STATUS','DIBATALKAN',1)}
+ else{L('Metode bayar','Belum bayar');L('SISA TAGIHAN',nf(tot),1)}
+ const rf=(window.GRF?GRF.of(n):[]),rft=rf.reduce((q,k)=>q+(+k.nom||0),0);
+ if(rft>0){L('Refund garansi',' - '+nf(rft));L('PEMBAYARAN BERSIH',nf(Math.max(0,(st==='Diambil'?tot:dp)-rft)),1)}
  g.font='bold 28px '+F;g.fillText('Status: '+(typeof stLbl==='function'?stLbl(st):st),P,ty);ty+=50;g.font='26px '+F;
  info.forEach(t=>{g.fillText(t,P,ty);ty+=36});
  if(qr){ty+=20;g.drawImage(qr,P,ty,230,230);g.font='26px '+F;wrapTxt(g,'Scan QR untuk melacak status unit Anda kapan saja.',W-2*P-270).forEach((t,k)=>g.fillText(t,P+260,ty+110+k*34));ty+=260}
