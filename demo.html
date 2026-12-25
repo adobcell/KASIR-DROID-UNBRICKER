@@ -934,9 +934,10 @@ const sisaH=h=>h.lunas?0:Math.max(0,(+h.nom||0)-(h.bayar||[]).reduce((s,x)=>s+(+
 const sisaOf=(type,r)=>type==='kasbon'?sisaK(r):sisaH(r);
 function addBayar(type,r,b){r.bayar=[...(r.bayar||[]),b];if(sisaOf(type,r)<=0)r.lunas=1;enqueue({t:type,op:'put',id:r.id,v:r});onData()}
 function bayarDialog(type,id,label){const r=(type==='kasbon'?S.data.kasbon:S.data.hutang)[id];if(!r)return;const sisa=sisaOf(type,r);
- dialog(`<h3>${label}</h3><p class="mut" style="margin:0 0 .7rem">${esc(r.n)} • sisa <b>${rp(sisa)}</b> dari ${rp(r.nom)}</p><div class="grid"><div><label>Tanggal</label><input type="date" id="bT" value="${todayStr()}"></div><div><label>Nominal</label>${rpIn('id="bM"',sisa)}</div><div><label>Catatan</label><input id="bK" placeholder="opsional"></div></div>
+ dialog(`<h3>${label}</h3><p class="mut" style="margin:0 0 .7rem">${esc(r.n)} • sisa <b>${rp(sisa)}</b> dari ${rp(r.nom)}</p><div class="grid"><div><label>Tanggal</label><input type="date" id="bT" value="${todayStr()}"></div><div><label>Nominal</label>${rpIn('id="bM"',sisa)}</div>${type==='hutang'?'<div><label>Lewat apa</label><select id="bMt"><option>CASH</option><option>TF</option></select></div>':''}<div><label>Catatan</label><input id="bK" placeholder="opsional"></div></div>
  <div class="row" style="margin-top:.9rem"><span class="sp"></span><button onclick="dlg.close()">Batal</button><button class="pri" id="bS">Simpan</button></div>`,d=>{
-  $('#bS',d).onclick=()=>{const nom=Math.min(rpNum($('#bM',d).value),sisa);if(!nom)return toast('Isi nominal');addBayar(type,r,{tgl:$('#bT',d).value||todayStr(),nom,ket:$('#bK',d).value.trim()});d.close();toast('Pembayaran dicatat')}})}
+  $('#bS',d).onclick=()=>{const nom=Math.min(rpNum($('#bM',d).value),sisa);if(!nom)return toast('Isi nominal');const mt=$('#bMt',d)?.value==='TF'?'TF':'CASH',tg=$('#bT',d).value||todayStr();addBayar(type,r,{tgl:tg,nom,ket:$('#bK',d).value.trim(),...(type==='hutang'?{m:mt}:{})});
+  if(type==='hutang'&&r.j==='HUTANG'&&/^Sisa beli/.test(r.ket||'')){const kid=uid('k'),kv={id:kid,tgl:tg,nom,ket:('BAYAR HUTANG '+String(r.ket).replace(/^Sisa beli\s*/,'')+' '+r.n).slice(0,120),metode:mt,cr:Date.now(),upd:Date.now()};S.data.keluar[kid]=kv;enqueue({t:'keluar',op:'put',id:kid,v:kv})}d.close();toast('Pembayaran dicatat')}})}
 function riwayatDialog(type,id){const r=(type==='kasbon'?S.data.kasbon:S.data.hutang)[id];if(!r)return;
  dialog(`<h3>Riwayat • ${esc(r.n)}</h3><table class="tl"><tbody><tr><td>${fmtTgl(r.tgl)}</td><td>Pokok ${esc(r.ket||'')}</td><td class="n b">${rp(r.nom)}</td></tr>${(r.bayar||[]).map(x=>`<tr><td>${fmtTgl(x.tgl)}</td><td>Bayar ${esc(x.ket||'')}</td><td class="n">− ${rp(x.nom)}</td></tr>`).join('')}<tr><td colspan="2"><b>Sisa</b></td><td class="n b">${rp(sisaOf(type,r))}</td></tr></tbody></table><div class="row" style="margin-top:.8rem"><span class="sp"></span><button onclick="dlg.close()">Tutup</button></div>`)}
 function kasbonV(){const B=$('#tmB');B.innerHTML=`<div class="card"><h3>Catat kasbon tim</h3><div class="grid g4"><div><label>Tanggal</label><input type="date" id="kbT" value="${todayStr()}"></div><div><label>Nama</label><select id="kbN">${cfg().teknisi.map(k=>`<option>${esc(k.n)}</option>`).join('')}</select></div><div><label>Nominal</label>${rpIn('id="kbM"')}</div><div><label>Keterangan</label><input id="kbK"></div><div><label>Cicilan / bulan (opsional)</label>${rpIn('id="kbC"')}</div></div><div class="row" style="margin-top:.7rem"><button class="pri" id="kbS">Simpan kasbon</button></div></div><div class="card" id="kbL"></div>`;
@@ -1058,5 +1059,6 @@ $('#prBtn').onclick=openPrinter;btUi();$('#thBtn').onclick=openTheme;$('#thBtn2'
 <script src="katalog.js"></script>
 <script src="beli.js"></script>
 <script src="wa.js"></script>
+<script src="approle.js"></script>
 </body>
 </html>

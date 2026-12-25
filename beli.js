@@ -38,20 +38,20 @@ const itemsHTML=()=>bf.md==='limbah'?bf.items.map((it,i)=>`<div class="bi" data-
 const lbList=()=>{const m={};lst().forEach(k=>(k.r.it||[]).forEach(i=>{if(k.r.md==='limbah'&&i.n&&!m[i.n])m[i.n]=i}));return m};
 const sumB=()=>{const t=tot(bf),by=+bf.bayar||0,ss=(bf.md==='limbah'&&by>0&&by<t)?t-by:0;const e=$('#bSs');if(e)e.textContent=ss?'Dibayar '+rp(by)+', sisa '+rp(ss)+' dicatat sebagai hutang':'';$('#bTot').textContent=rp(t);$('#bTer').textContent=t?cap(terbilang(t)):''};
 function fillB(){const f=bf;const nn=$('#bPs')&&$('#bPs').closest('section').querySelector('h4 i');if(nn)nn.textContent=f.md==='limbah'?'4':'5';$$('#bMode button').forEach(x=>x.classList.toggle('on',x.dataset.md===f.md));$$('.mu').forEach(x=>x.classList.toggle('hide',f.md==='limbah'));$$('.ml').forEach(x=>x.classList.toggle('hide',f.md!=='limbah'));$('#bBayar').value=rpFmt(f.bayar);$('#bLbD').innerHTML=Object.keys(lbList()).map(x=>`<option value="${esc(x)}">`).join('');$('#bTgl').value=f.tgl;$('#bPn').value=f.pn;$('#bPhp').value=f.php;$('#bPid').value=f.pid;$('#bPal').value=f.pal;$('#bAkad').value=f.akad;$('#bCat').value=f.cat;
- $$('#bMet button').forEach(b=>b.classList.toggle('on',b.dataset.m===f.metode));$('#bStok').checked=!!f.stok;$('#bItems').innerHTML=itemsHTML();$('#bNo').textContent=f.no||'—';
+ $$('#bMet button').forEach(b=>b.classList.toggle('on',b.dataset.m===f.metode));$('#bStok').checked=!!f.stok;$('#bItems').innerHTML=itemsHTML();$('#bNo').textContent=f.no||'—';{const e=$('#bEd');if(e){e.classList.toggle('hide',!f.id);e.querySelector('b').textContent=f.no||''}const sb=document.querySelector('[data-a=save]');if(sb)sb.textContent=f.id?'Simpan perubahan':'Simpan pembelian';const md=$('#bMode');if(md)md.classList.toggle('hide',!!f.id)}
  padInit($('#bPs'),'ps',f.ps);padInit($('#bPt'),'pt',f.pt||(window.TTD&&TTD.mine?TTD.mine():''));sumB()}
 const bulan=()=>(bf?.tgl||todayStr()).slice(0,7);
 const lst=()=>Object.values(S.data.keluar).filter(k=>k.r&&k.r.no).sort((a,b)=>b.tgl.localeCompare(a.tgl)||(b.cr||0)-(a.cr||0));
 function listHTML(){const ym=bulan(),l=lst().filter(k=>k.tgl.startsWith(ym)),sum=l.reduce((q,k)=>q+k.nom,0);
  return`<h3>Pembelian ${esc(ym2name(ym))} <span class="badge">${l.length}</span></h3><p class="mut" style="margin:.2rem 0 .7rem">Total dibayarkan <b>${rp(sum)}</b></p>`+(l.length?l.map(k=>`<div class="brow"><div class="row"><b>${esc(k.r.no)}</b>${k.r.md==='limbah'?'<span class="badge">Limbah</span>':''}<span class="mut">• ${esc(k.metode)} • ${esc(fmtTgl(k.tgl))}</span><span class="sp"></span><b>${rp(k.nom)}</b></div>${+k.r.ss>0?`<div class="mut" style="font-size:.8rem">Total ${rp(totL(k.r))} • sisa ${rp(+k.r.ss)} (hutang)</div>`:''}
  <div style="margin:.2rem 0"><b>${esc(k.r.pj.n||'-')}</b><br><small>${(k.r.it||[]).map(i=>esc(i.n)+(+i.q>1?' ×'+qf(i.q):'')).join(' • ')}</small></div>
- <div class="row"><button class="sm" data-wa="1" data-a="img" data-id="${k.id}">Kirim gambar</button><button class="sm" data-wa="1" data-a="wa" data-id="${k.id}">Kirim teks WA</button><button class="sm" data-a="prn" data-id="${k.id}">Cetak</button>${isOwner()?`<button class="sm bad" data-a="del" data-id="${k.id}">Hapus</button>`:''}</div></div>`).join(''):'<p class="mut">Belum ada pembelian bulan ini.</p>')}
+ <div class="row"><button class="sm" data-wa="1" data-a="img" data-id="${k.id}">Kirim gambar</button><button class="sm" data-wa="1" data-a="wa" data-id="${k.id}">Kirim teks WA</button><button class="sm" data-a="prn" data-id="${k.id}">Cetak</button>${isOwner()?`<button class="sm" data-a="edit" data-id="${k.id}">Edit</button><button class="sm bad" data-a="del" data-id="${k.id}">Hapus</button>`:''}</div></div>`).join(''):'<p class="mut">Belum ada pembelian bulan ini.</p>')}
 
 V.beli={render(){
  if(!bf)bf=mkForm();
  $('#main').innerHTML=CSS+`<div class="k2"><div class="kcol"><div class="card kf">
   <div class="kf-head"><div><div class="kf-t">Pembelian Barang</div><div class="mut" style="font-size:.85rem">Beli HP / laptop dari pelanggan (dengan akad), atau limbah kiloan</div></div><span class="sp"></span><div class="kf-no"><small>No. Nota</small><b id="bNo">—</b></div></div>
-  <div class="seg" id="bMode" style="margin:.2rem 0 .8rem"><button data-md="unit" type="button">HP / unit (dengan akad)</button><button data-md="limbah" type="button">Limbah / kiloan</button></div><datalist id="bLbD"></datalist>
+  <div id="bEd" class="hide" style="background:var(--soft,#eef);border-radius:10px;padding:.5rem .7rem;margin:.2rem 0 .6rem">Mengedit pembelian <b></b> <button class="sm" data-a="reset" type="button" style="margin-left:.5rem">Batal edit</button></div><div class="seg" id="bMode" style="margin:.2rem 0 .8rem"><button data-md="unit" type="button">HP / unit (dengan akad)</button><button data-md="limbah" type="button">Limbah / kiloan</button></div><datalist id="bLbD"></datalist>
   <section class="ks"><h4><i>1</i>Penjual / pembawa barang</h4><div class="grid g2"><div><label>Nama lengkap</label><input id="bPn" autocomplete="off"></div><div><label>No WA / HP</label><input id="bPhp" type="tel" inputmode="tel"></div><div class="mu"><label>No KTP / SIM (identitas)</label><input id="bPid" inputmode="numeric" placeholder="disarankan diisi"></div><div><label>Alamat / kota</label><input id="bPal"></div></div></section>
   <section class="ks"><h4><i>2</i>Barang yang dibeli</h4><div id="bItems"></div><button class="dash" data-a="add" type="button">＋ Tambah barang</button>
    <label class="mu" style="display:flex;gap:.5rem;align-items:center;margin-top:.7rem"><input type="checkbox" id="bStok" style="width:auto" ${isOwner()?'':'disabled'}> Masukkan ke stok (untuk dijual lagi)${isOwner()?'':' <small class="mut">(khusus pemilik)</small>'}</label></section>
@@ -86,8 +86,15 @@ V.beli={render(){
   else if(a==='save')simpan();else if(a==='saveImg')simpan('img');else if(a==='saveTxt')simpan('txt');else if(a==='savePrn')simpan('prn');
   else if(a==='reset'){bf=mkForm(bf);fillB();$('#bList').innerHTML=listHTML()}
   else if(a==='img')kirimWa(S.data.keluar[id]);else if(a==='prn')cetak(S.data.keluar[id]);else if(a==='wa')waB(S.data.keluar[id]);
+  else if(a==='edit')editB(id);
   else if(a==='del'){const k=S.data.keluar[id];if(k&&lockedFor(k.tgl.slice(0,7)))return toast('Buku bulan itu sudah ditutup. Hubungi pemilik.');if(confirm('Hapus pembelian '+k.r.no+'? Stok yang sudah ditambahkan tidak ikut dikurangi.')){delete S.data.keluar[id];enqueue({t:'keluar',op:'del',id});$('#bList').innerHTML=listHTML()}}}}};
 
+function editB(id){const k=S.data.keluar[id];if(!k||!k.r)return;if(!isOwner())return toast('Hanya pemilik yang bisa mengubah pembelian');
+ if(lockedFor(k.tgl.slice(0,7)))return toast('Buku bulan itu sudah ditutup.');const r=k.r,lb=r.md==='limbah';
+ bf={id:k.id,no:r.no,cr:k.cr,md:lb?'limbah':'unit',bayar:lb&&+r.ss>0?r.by:'',tgl:k.tgl,metode:k.metode==='TF'?'TF':'CASH',pn:r.pj.n||'',php:r.pj.hp||'',pid:r.pj.id||'',pal:r.pj.al||'',
+  items:(r.it||[]).map(i=>lb?{k:'LIMBAH',n:i.n,s:i.s||'kg',q:i.q,h:i.h,j:''}:{k:i.k,n:i.n,im:i.im||'',kd:i.kd||'',kl:i.kl||'',q:i.q,h:i.h,j:i.j||''}),
+  akad:r.akad||akadDef(),stok:!!r.stok,stok0:!!r.stok,cat:r.cat||'',ps:r.ps||'',pt:r.pt||''};
+ fillB();$('#bList').innerHTML=listHTML();window.scrollTo({top:0,behavior:'smooth'})}
 function simpan(after){const f=bf;f.ps=pads.ps.get();f.pt=pads.pt.get();f.tgl=$('#bTgl').value;f.akad=$('#bAkad').value;if(f.md==='limbah')return simpanLimbah(after);
  if(!f.tgl)return toast('Tanggal wajib diisi');if(lockedFor(f.tgl.slice(0,7)))return toast('Buku bulan itu sudah ditutup. Hubungi pemilik.');
  if(!f.pn.trim())return toast('Nama penjual wajib diisi');
@@ -95,12 +102,12 @@ function simpan(after){const f=bf;f.ps=pads.ps.get();f.pt=pads.pt.get();f.tgl=$(
  for(const i of its){if(!i.n.trim())return toast('Merk / tipe barang belum diisi');if(!(+i.q>0))return toast('Jumlah '+i.n+' harus lebih dari 0');if(!(+i.h>0))return toast('Harga beli '+i.n+' belum diisi')}
  if(!f.pid.trim()&&!confirm('No KTP / identitas penjual belum diisi. Tetap simpan?'))return;
  if(!f.ps&&!confirm('Tanda tangan penjual belum ada. Tetap simpan?'))return;
- const nom=its.reduce((q,i)=>q+lt(i),0),no=bNo(f.tgl),id=uid('k');
+ const nom=its.reduce((q,i)=>q+lt(i),0),no=f.id?f.no:bNo(f.tgl),id=f.id||uid('k');
  const r={no,pj:{n:f.pn.trim(),hp:f.php.trim(),id:f.pid.trim(),al:f.pal.trim()},it:its.map(i=>({k:i.k,n:i.n.trim(),im:String(i.im||'').trim(),kd:String(i.kd||'').trim(),kl:String(i.kl||'').trim(),q:+i.q,h:+i.h,j:+i.j||0})),akad:f.akad,ps:f.ps,pt:f.pt,nt:(S.sess&&S.sess.member&&S.sess.member.nama)||'',stok:f.stok&&isOwner()?1:0,cat:f.cat.trim()};
- const v={id,tgl:f.tgl,nom,ket:('BELI '+no+' '+f.pn.trim()).slice(0,120),metode:f.metode,cr:Date.now(),upd:Date.now(),r};
+ const v={id,tgl:f.tgl,nom,ket:('BELI '+no+' '+f.pn.trim()).slice(0,120),metode:f.metode,cr:f.cr||Date.now(),upd:Date.now(),r};
  S.data.keluar[id]=v;enqueue({t:'keluar',op:'put',id,v});
- if(r.stok)r.it.forEach(i=>{const nm=i.k.startsWith('HP')?'HP SECOND':i.k.startsWith('LAPTOP')?'LAPTOP':i.k.startsWith('PART')?'PART':'LAINNYA',lbl=i.n+(i.im?' ('+i.im+')':''),sid=uid('s'),s={id:sid,k:nm,n:lbl,q:i.q,m:Math.round(i.h),j:Math.round(i.j||0),u:Math.round(i.j||0),upd:Date.now()};S.data.stok[sid]=s;enqueue({t:'stok',op:'put',id:sid,v:s})});
- toast('Pembelian '+no+' tersimpan');bf=mkForm(f);fillB();$('#bList').innerHTML=listHTML();
+ if(r.stok&&!f.stok0)r.it.forEach(i=>{const nm=i.k.startsWith('HP')?'HP SECOND':i.k.startsWith('LAPTOP')?'LAPTOP':i.k.startsWith('PART')?'PART':'LAINNYA',lbl=i.n+(i.im?' ('+i.im+')':''),sid=uid('s'),s={id:sid,k:nm,n:lbl,q:i.q,m:Math.round(i.h),j:Math.round(i.j||0),u:Math.round(i.j||0),upd:Date.now()};S.data.stok[sid]=s;enqueue({t:'stok',op:'put',id:sid,v:s})});
+ toast(f.id?'Pembelian '+no+' diperbarui':'Pembelian '+no+' tersimpan');bf=mkForm(f);fillB();$('#bList').innerHTML=listHTML();
  if(after==='img')kirimWa(v);else if(after==='txt')waB(v);else if(after==='prn')cetak(v)}
 
 function simpanLimbah(after){const f=bf;
@@ -110,12 +117,15 @@ function simpanLimbah(after){const f=bf;
  for(const i of its){if(!i.n.trim())return toast('Nama item belum diisi');if(!(+i.q>0))return toast('Jumlah '+i.n+' harus lebih dari 0');if(!(+i.h>0))return toast('Harga '+i.n+' belum diisi')}
  const total=its.reduce((q,i)=>q+lt(i),0),by=+f.bayar>0?Math.min(+f.bayar,total):total,sisa=total-by;
  if(sisa>0&&!f.pn.trim())return toast('Isi nama penjual bila ada sisa');
- const no=bNo(f.tgl,'BL'),id=uid('k');
+ const no=f.id?f.no:bNo(f.tgl,'BL'),id=f.id||uid('k');
  const r={md:'limbah',no,pj:{n:f.pn.trim(),hp:f.php.trim(),id:'',al:f.pal.trim()},it:its.map(i=>({k:'LIMBAH',n:i.n.trim(),s:i.s||'kg',q:+i.q,h:Math.round(+i.h)})),akad:'',ps:f.ps,pt:f.pt,nt:(S.sess&&S.sess.member&&S.sess.member.nama)||'',stok:0,cat:f.cat.trim(),by,ss:sisa};
- const v={id,tgl:f.tgl,nom:by,ket:('BELI LIMBAH '+no+' '+f.pn.trim()).slice(0,120),metode:f.metode,cr:Date.now(),upd:Date.now(),r};
+ const v={id,tgl:f.tgl,nom:by,ket:('BELI LIMBAH '+no+' '+f.pn.trim()).slice(0,120),metode:f.metode,cr:f.cr||Date.now(),upd:Date.now(),r};
  S.data.keluar[id]=v;enqueue({t:'keluar',op:'put',id,v});
- if(sisa>0){const hid=uid('h'),h={id:hid,tgl:f.tgl,j:'HUTANG',n:f.pn.trim(),hp:f.php.trim(),nom:sisa,tempo:'',ket:'Sisa beli '+no,lunas:0,bayar:[],cr:Date.now()};S.data.hutang[hid]=h;enqueue({t:'hutang',op:'put',id:hid,v:h});toast('Sisa '+rp(sisa)+' dicatat di menu Utang (hutang toko)')}
- else toast('Pembelian '+no+' tersimpan');
+ const hOld=Object.values(S.data.hutang||{}).find(h=>h.ket==='Sisa beli '+no),paid=hOld?(hOld.bayar||[]).reduce((q,x)=>q+(+x.nom||0),0):0;
+ if(hOld&&paid>0&&sisa!==+hOld.nom)toast('Hutang '+no+' sudah ada cicilan, ubah nominalnya lewat menu Utang');
+ else if(hOld){if(sisa>0){hOld.nom=sisa;hOld.n=f.pn.trim();hOld.hp=f.php.trim();hOld.lunas=0;enqueue({t:'hutang',op:'put',id:hOld.id,v:hOld});toast('Pembelian '+no+' diperbarui, hutang jadi '+rp(sisa))}else{delete S.data.hutang[hOld.id];enqueue({t:'hutang',op:'del',id:hOld.id});toast('Pembelian '+no+' diperbarui, hutang dihapus (lunas)')}}
+ else if(sisa>0){const hid=uid('h'),h={id:hid,tgl:f.tgl,j:'HUTANG',n:f.pn.trim(),hp:f.php.trim(),nom:sisa,tempo:'',ket:'Sisa beli '+no,lunas:0,bayar:[],cr:Date.now()};S.data.hutang[hid]=h;enqueue({t:'hutang',op:'put',id:hid,v:h});toast('Sisa '+rp(sisa)+' dicatat di menu Utang (hutang toko)')}
+ else toast(f.id?'Pembelian '+no+' diperbarui':'Pembelian '+no+' tersimpan');
  bf=mkForm(f);fillB();$('#bList').innerHTML=listHTML();if(after==='img')kirimWa(v);else if(after==='txt')waB(v);else if(after==='prn')cetak(v)}
 
 /* ---------- gambar akad ---------- */

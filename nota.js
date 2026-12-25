@@ -55,10 +55,12 @@ const p=$('#main [data-prnall]');if(p&&!$('#main [data-x=serah]'))p.insertAdjace
 new MutationObserver(pasang).observe($('#main'),{childList:true,subtree:true});
 
 /* DP masuk kas pada tanggal nota, sisanya saat unit diambil */
-const evOf=n=>{const x=info(n),tot=x.tot,dp=Math.min(Math.max(0,x.dp),Math.max(0,tot)),ev=[];const BM=m=>m==='BELUM'?'CASH':m;if(dp>0)ev.push([n.tgl,dp,BM(n.metode),'DP']);if(n.st==='Diambil'){const r=Math.max(0,tot-dp);if(r>0)ev.push([n.pick||n.done||n.tgl,r,BM(x.lm||n.metode),dp?'Pelunasan':'Lunas'])}return ev};
-V.kas.carry=d=>{let c=+cfg().kasAwal||0;Object.values(S.data.notas).forEach(n=>evOf(n).forEach(v=>{if(v[0]<d&&v[2]!=='TF')c+=v[1]}));Object.values(S.data.keluar).forEach(k=>{if(k.tgl<d&&k.metode!=='TF')c-=+k.nom||0});return c};
+const evOf=n=>{const x=info(n),tot=x.tot,dp=Math.min(Math.max(0,x.dp),Math.max(0,tot)),ev=[];const BM=m=>m==='BELUM'?'CASH':m;if(dp>0)ev.push([n.tgl,dp,BM(n.metode),'DP']);if(n.st==='Diambil'){const a0=(n.items||[])[0]||{},sj=a0.jual?Math.min(+a0.sisa||0,tot):0,r=Math.max(0,tot-dp-sj);if(r>0)ev.push([n.pick||n.done||n.tgl,r,BM(x.lm||n.metode),dp?'Pelunasan':'Lunas'])}return ev};
+const pays=()=>{const o=[];Object.values(S.data.hutang||{}).forEach(h=>{if(h.j==='PIUTANG')(h.bayar||[]).forEach(p=>o.push({h,t:p.tgl,nom:+p.nom||0,m:p.m==='TF'?'TF':'CASH'}))});return o};
+V.kas.carry=d=>{let c=+cfg().kasAwal||0;pays().forEach(p=>{if(p.t<d&&p.m!=='TF')c+=p.nom});Object.values(S.data.notas).forEach(n=>evOf(n).forEach(v=>{if(v[0]<d&&v[2]!=='TF')c+=v[1]}));Object.values(S.data.keluar).forEach(k=>{if(k.tgl<d&&k.metode!=='TF')c-=+k.nom||0});return c};
 V.kas.calc=()=>{const d=kasD,amt=new Map(),lbl=new Map();let inC=0,inT=0;const ns=[];
 Object.values(S.data.notas).forEach(n=>evOf(n).forEach(v=>{if(v[0]!==d)return;if(!amt.has(n))ns.push(n);amt.set(n,(amt.get(n)||0)+v[1]);lbl.set(n,(lbl.get(n)?lbl.get(n)+' + ':'')+v[3]+' '+v[2]);v[2]==='TF'?inT+=v[1]:inC+=v[1]}));
+pays().forEach(p=>{if(p.t!==d||!(p.nom>0))return;const pn={id:'p'+p.h.id+p.t+p.nom,no:String(p.h.ket||'').replace(/^Sisa nota\s*/,'')||'Piutang',nama:p.h.n,cr:9e15};ns.push(pn);amt.set(pn,p.nom);lbl.set(pn,'Piutang '+p.m);p.m==='TF'?inT+=p.nom:inC+=p.nom});
 ns.sort((a,b)=>(a.cr||0)-(b.cr||0));const ks=Object.values(S.data.keluar).filter(k=>k.tgl===d),sum=(f)=>ks.filter(f).reduce((q,k)=>q+(+k.nom||0),0);
 const raw=LS.get('kp_kas_'+S.sess.member.email+'_'+d,null),cr=V.kas.carry(d),sv=raw&&raw.man?raw:{...(raw||{}),awal:cr,fisik:raw?raw.fisik:null};
 return{ns,ks,inC,inT,outC:sum(k=>k.metode!=='TF'),outT:sum(k=>k.metode==='TF'),sv,tot:n=>amt.get(n)||0,lbl:n=>lbl.get(n)||''}};
