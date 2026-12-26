@@ -130,13 +130,14 @@ function waJ(n){if(window.WAOK&&!WAOK())return toast(WAPESAN);if(!n)return;const
 const wC=waCust;waCust=n=>isJual(n)?(normWa(n.hp)?`https://api.whatsapp.com/send?phone=${normWa(n.hp)}&text=${encodeURIComponent(waText(n))}`:''):wC(n);
 
 /* ---------- struk cetak ---------- */
+const sisaS=n=>Math.max(0,+((n.items||[])[0]||{}).sisa||0);
 function strukBrowser(n){const c=cfg(),w=c.kertas==='A5'?'136mm':c.kertas==='80'?'72mm':'48mm',it=itemsOf(n),tot=totalOf(n),dc=discOf(n),byr=+((n.items||[])[0]||{}).byr||0,kasir=(S.sess&&S.sess.member&&S.sess.member.nama)||'';
  const row=(a,b,cl='')=>`<tr class="${cl}"><td>${esc(a)}</td><td class="r">${esc(b)}</td></tr>`;
  printHtml(`<html><head><meta charset="utf-8"><title>Struk ${esc(n.no)}</title><style>@page{margin:3mm}body{font:${c.kertas==='A5'?'13px':'11px'}/1.4 monospace;width:${w};margin:0 auto;color:#000}h1{font-size:1.3em;text-align:center;margin:0}p{margin:0;text-align:center}hr{border:0;border-top:1px dashed #000;margin:5px 0}table{width:100%;border-collapse:collapse}td{vertical-align:top;padding:1px 0}.r{text-align:right;white-space:nowrap;padding-left:6px}.b{font-weight:700}.s{font-size:.9em;color:#222}</style></head><body>
  <h1>${esc(c.toko)}</h1>${c.alamat?`<p>${esc(c.alamat)}</p>`:''}${c.telp?`<p>Telp/WA: ${esc(c.telp)}</p>`:''}<hr><p class="b">STRUK PENJUALAN</p><hr>
  <table>${row('No',n.no)}${row('Tanggal',fmtTgl(n.tgl))}${kasir?row('Kasir',kasir):''}${n.nama?row('Pembeli',n.nama):''}</table><hr>
  <table>${it.map(i=>{const q=+i.qty||1;return`<tr><td colspan="2"><b>${esc(i.svc)}</b>${i.klk?`<br><span class="s">${esc(i.klk)}</span>`:''}</td></tr>${row('  '+q+' x '+rp(unitP(i)),rp(+i.biaya||0))}`}).join('')}</table><hr>
- <table>${dc?row('Diskon','-'+rp(dc)):''}${row('TOTAL',rp(tot),'b')}${row('Bayar',n.metode==='TF'?'TRANSFER/QRIS':'TUNAI')}${n.metode==='CASH'&&byr>=tot&&byr?row('Tunai',rp(byr))+row('Kembali',rp(byr-tot)):''}</table>
+ <table>${dc?row('Diskon','-'+rp(dc)):''}${row('TOTAL',rp(tot),'b')}${row('Bayar',n.metode==='TF'?'TRANSFER/QRIS':'TUNAI')}${n.metode==='CASH'&&byr>=tot&&byr?row('Tunai',rp(byr))+row('Kembali',rp(byr-tot)):''}${sisaS(n)>0?row('Dibayar',rp(tot-sisaS(n)))+row('SISA (belum lunas)',rp(sisaS(n)),'b'):''}</table>
  ${+n.war>0?`<hr><p>GARANSI ${n.war} HARI</p><p class="s">sejak ${esc(fmtTgl(n.tgl))}. Tidak berlaku bila rusak karena jatuh, air, atau dibongkar.</p>`:`<hr><p class="s">Barang yang sudah dibeli tidak dapat ditukar / dikembalikan.</p>`}<hr><p>Terima kasih telah berbelanja</p></body></html>`)}
 function strukEsc(n){const c=cfg(),W=c.kertas==='80'?48:32,o=[],raw=(...b)=>b.forEach(x=>o.push(x&255));
  const enc=v=>String(v==null?'':v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7e]/g,'?');
@@ -149,6 +150,7 @@ function strukEsc(n){const c=cfg(),W=c.kertas==='80'?48:32,o=[],raw=(...b)=>b.fo
  it.forEach(i=>{const q=+i.qty||1;wrap(i.svc,W).forEach(ln);if(i.klk)wrap('  '+i.klk,W).forEach(ln);lr('  '+q+' x '+rp(unitP(i)),rp(+i.biaya||0))});sep();
  if(dc)lr('Diskon','-'+rp(dc));bold(1);lr('TOTAL',rp(tot));bold(0);lr('Bayar',n.metode==='TF'?'TRANSFER/QRIS':'TUNAI');
  if(n.metode==='CASH'&&byr>=tot&&byr){lr('Tunai',rp(byr));lr('Kembali',rp(byr-tot))}
+ if(sisaS(n)>0){lr('Dibayar',rp(tot-sisaS(n)));bold(1);lr('SISA (belum lunas)',rp(sisaS(n)));bold(0)}
  sep();al(1);if(+n.war>0){bold(1);ln('GARANSI '+n.war+' HARI');bold(0);wrap('Sejak '+fmtTgl(n.tgl)+'. Tidak berlaku bila rusak karena jatuh, air, atau dibongkar.',W).forEach(ln)}else wrap('Barang yang sudah dibeli tidak dapat ditukar / dikembalikan.',W).forEach(ln);
  sep();ln('Terima kasih telah berbelanja');raw(10,10,10);if(W>32)raw(29,86,66,0);return Uint8Array.from(o)}
 

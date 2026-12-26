@@ -35,7 +35,7 @@ async function gambarServis(n){
  /* judul */
  f(34,1);txt('NOTA SERVIS',PX,y,AC);f(34,1);txt(n.no,W-PX,y,INK,'right');y+=22;g.fillStyle=LN;g.fillRect(PX,y,IW,3);y+=24;
  /* data pelanggan dan unit */
- const bayar=st==='Diambil'?(cara(a0.lm||n.metode)||'Tunai'):dp?(cara(n.metode)||'Tunai')+' (DP)':st==='Dibatalkan'?'':'Belum bayar';
+ const bayar=st==='Diambil'?(dp?'':(cara(a0.lm||n.metode)||'Tunai')):dp?(cara(n.metode)||'Tunai')+' (DP)':st==='Dibatalkan'?'':'Belum bayar';
  const rows=(X.rowsN?X.rowsN(n).filter(r=>r[0]!=='Bayar'):[['Tanggal',tg(n.tgl)],['Nama',n.nama||'-'],['HP',unit]]);
  rows.push(['Status',typeof stLbl==='function'?stLbl(st):st]);if(bayar)rows.push(['Bayar',bayar]);
  rows.forEach(([k,v])=>{f(27);txt(k,PX,y+27,MUT);f(28,k==='Status'||k==='Nama');const L=lines(String(v),IW-230);L.forEach((t,m)=>txt(t,PX+230,y+27+m*34,INK));y+=Math.max(1,L.length)*34+10});
@@ -47,7 +47,7 @@ async function gambarServis(n){
  /* total */
  const bx=W-PX-540;const T=(a,b,big,col)=>{f(big===2?30:big?34:28,big);txt(a,bx,y+(big?10:0),col||INK);txt(b,W-PX,y+(big?10:0),col||INK,'right');y+=big?64:46};
  T('TOTAL','Rp '+nf(tot),1,AC);
- if(st==='Diambil'){if(dp){T('DP dibayar','Rp '+nf(dp));T('Pelunasan','Rp '+nf(sisa))}T('STATUS','LUNAS',1)}
+ if(st==='Diambil'){if(dp){T('DP dibayar ('+(cara(n.metode)||'Tunai')+')','Rp '+nf(dp));T('Pelunasan ('+(cara(a0.lm||n.metode)||'Tunai')+')','Rp '+nf(sisa))}T('STATUS','LUNAS',1)}
  else if(dp){T('DP dibayar','Rp '+nf(dp));if(st==='Dibatalkan')T('STATUS','DIBATALKAN',1);else T('SISA','Rp '+nf(sisa),1,'#b45309')}
  else if(st==='Dibatalkan')T('STATUS','DIBATALKAN',1);
  else T('SISA TAGIHAN','Rp '+nf(tot),1,'#b45309');
@@ -60,7 +60,7 @@ async function gambarServis(n){
  if(+n.war>0){const awal=n.pick||n.done||n.tgl,t1='Garansi '+n.war+' hari',t2=st==='Diambil'?'Berlaku sampai '+tg(plusHari(awal,+n.war)):'Dihitung sejak unit diambil';rr(PX,y,IW,100,18,BG,'#99f6e4');f(32,1);txt(t1,PX+28,y+44,AC);f(27);txt(t2,PX+28,y+82,INK);y+=100+34}
  /* ketentuan */
  f(26,1);txt('KETENTUAN',PX,y+26,AC);y+=40;g.fillStyle=LN;g.fillRect(PX,y,IW,2);y+=14;f(25);
- const ket=['1. Bawa nota ini saat mengambil unit.','2. '+(X.SYARAT||'Mohon ambil unit (selesai/batal) paling lambat 30 hari sejak kami kabari. Toko bukan tempat penitipan; lewat 30 hari, unit di luar tanggung jawab kami. Terima kasih.')];if(String(c.footer||'').trim())ket.push(String(c.footer).trim());
+ const ket=['1. Harap membawa nota ini saat mengambil unit.','2. '+(X.SYARAT||'Mohon unit diambil paling lambat 30 hari sejak kami kabari (selesai maupun batal). Toko kami bukan tempat penitipan, sehingga unit yang melewati batas 30 hari berada di luar tanggung jawab kami.')];if(String(c.footer||'').trim())ket.push(String(c.footer).trim());
  ket.forEach(t=>lines(t,IW).forEach(l=>{txt(l,PX,y+28,'#374151');y+=33}));y+=30;
  /* tanda tangan */
  f(27);txt('Pelanggan',PX+IW*0.25,y+27,INK,'center');txt('Petugas',PX+IW*0.75,y+27,INK,'center');y+=40;
